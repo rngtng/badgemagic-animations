@@ -8,19 +8,19 @@ import sys
 from PIL import Image
 
 WIDTH, HEIGHT = 44, 11
-FRAME_MS = 500
-STEP = 5
+FRAME_MS = 133
 RADIUS = 5
-FRAMES = 8
+DIAMETER = 2 * RADIUS + 1
+# How far the jaws are open in the frames of one bite, as the slope of the jaw line. 0 is shut.
+BITE = (0, 0.4, 0.8, 1.2, 0.8, 0.4)
 
 FONT = {
-    "A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
-    "F": ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
-    "D": ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
+    "A": [".####.", "######", "##..##", "##..##", "######", "######", "##..##", "##..##", "##..##"],
+    "F": ["######", "######", "##....", "##....", "#####.", "#####.", "##....", "##....", "##...."],
+    "D": ["#####.", "######", "##..##", "##..##", "##..##", "##..##", "##..##", "######", "#####."],
 }
-# One letter per open/close cycle of the mouth, so each one is swallowed in a single bite.
-LETTERS = (("A", 15), ("F", 25), ("D", 35))
-LETTER_TOP = 2
+LETTERS = (("A", 10), ("F", 19), ("D", 28))
+LETTER_TOP = 1
 
 
 def letter_pixels():
@@ -33,15 +33,15 @@ def letter_pixels():
     }
 
 
-def chomper_pixels(left, mouth_open):
+def chomper_pixels(left, jaw_slope):
     cx, cy = left + RADIUS, RADIUS
     pixels = set()
     for y in range(HEIGHT):
-        for x in range(left, left + 2 * RADIUS + 1):
+        for x in range(left, left + DIAMETER):
             dx, dy = x - cx, y - cy
             if dx * dx + dy * dy > (RADIUS + 0.5) ** 2:
                 continue
-            in_mouth = dx >= 0 and abs(dy) <= dx if mouth_open else dy == 0 and dx >= 2
+            in_mouth = dx >= 0 and abs(dy) <= dx * jaw_slope if jaw_slope else dy == 0 and dx >= 2
             is_eye = (dx, dy) == (0, -3)
             if not in_mouth and not is_eye:
                 pixels.add((x, y))
@@ -49,14 +49,14 @@ def chomper_pixels(left, mouth_open):
 
 
 def frames():
+    """The chomper walks in from beyond the left edge and out at the right one, a column per frame."""
     food = letter_pixels()
     result = []
-    for i in range(FRAMES):
-        left, mouth_open = i * STEP, i % 2 == 1
-        # Open jaws only swallow what is behind the throat, closed ones everything they cover.
-        swallowed_up_to = left + (RADIUS - 1 if mouth_open else 2 * RADIUS)
-        food = {(x, y) for x, y in food if x > swallowed_up_to}
-        result.append(food | chomper_pixels(left, mouth_open))
+    for i, left in enumerate(range(-DIAMETER, WIDTH + 1)):
+        body = chomper_pixels(left, BITE[i % len(BITE)])
+        # Whatever the jaws touched is bitten off, and what passed the throat is swallowed.
+        food = {(x, y) for x, y in food - body if x > left + RADIUS}
+        result.append(food | body)
     return result
 
 
@@ -65,7 +65,7 @@ def render(path):
     for lit in frames():
         image = Image.new("1", (WIDTH, HEIGHT), 0)
         for x, y in lit:
-            if x < WIDTH:
+            if 0 <= x < WIDTH:
                 image.putpixel((x, y), 1)
         images.append(image)
     images[0].save(path, save_all=True, append_images=images[1:], duration=FRAME_MS, loop=0)
