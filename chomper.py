@@ -23,9 +23,17 @@ FONT = {
     "A": [".####.", "######", "##..##", "##..##", "######", "######", "##..##", "##..##", "##..##"],
     "F": ["######", "######", "##....", "##....", "#####.", "#####.", "##....", "##....", "##...."],
     "D": ["#####.", "######", "##..##", "##..##", "##..##", "##..##", "##..##", "######", "#####."],
+    "W": ["##...##", "##...##", "##...##", "##...##", "##.#.##", "##.#.##", "#######", "###.###", "##...##"],
+    "E": ["######", "######", "##....", "##....", "#####.", "#####.", "##....", "######", "######"],
+    "G": [".####.", "######", "##....", "##....", "##.###", "##.###", "##..##", "######", ".####."],
+    "!": ["##", "##", "##", "##", "##", "##", "..", "##", "##"],
 }
-LETTERS = (("A", 10), ("F", 19), ("D", 28))
 LETTER_TOP = 1
+LETTER_GAP = 3
+MEAL = "AFD"
+# Shown once the chomper is gone, so that the loop does not bring the meal straight back.
+VERDICT = "WEG!"
+VERDICT_FRAMES = 2 * FRAMES_PER_MESSAGE
 
 # After the last letter the chomper lets a few puffs go. Each one stays small and rises while it thins out,
 # as anything that spreads out in all directions reads as an explosion. A stage is its top row and its picture.
@@ -39,14 +47,20 @@ PUFF_COUNT = 3
 PUFF_INTERVAL = 4
 
 
-def letter_pixels():
-    return {
-        (left + x, LETTER_TOP + y)
-        for char, left in LETTERS
-        for y, row in enumerate(FONT[char])
-        for x, cell in enumerate(row)
-        if cell == "#"
-    }
+def text_pixels(text):
+    """The text in the middle of the display."""
+    width = sum(len(FONT[char][0]) for char in text) + LETTER_GAP * (len(text) - 1)
+    left = (WIDTH - width) // 2
+    pixels = set()
+    for char in text:
+        pixels |= {
+            (left + x, LETTER_TOP + y)
+            for y, row in enumerate(FONT[char])
+            for x, cell in enumerate(row)
+            if cell == "#"
+        }
+        left += len(FONT[char][0]) + LETTER_GAP
+    return pixels
 
 
 def chomper_pixels(left, jaw_slope):
@@ -85,7 +99,7 @@ def walk():
     """
     padding = -(WIDTH + DIAMETER + 1) % FRAMES_PER_MESSAGE
     start = -DIAMETER - padding // 2
-    food = letter_pixels()
+    food = text_pixels(MEAL)
     puffs = []
     first_puff = None
     for i, left in enumerate(range(start, start + WIDTH + DIAMETER + 1 + padding)):
@@ -101,7 +115,7 @@ def walk():
 
 
 def frames():
-    return [body | food | puff for _, body, food, puff in walk()]
+    return [body | food | puff for _, body, food, puff in walk()] + [text_pixels(VERDICT)] * VERDICT_FRAMES
 
 
 def render(directory):

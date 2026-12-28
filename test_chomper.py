@@ -9,11 +9,30 @@ def on_display(pixels):
 
 
 def test_first_frame_shows_only_the_letters():
-    assert on_display(chomper.frames()[0]) == chomper.letter_pixels()
+    assert on_display(chomper.frames()[0]) == chomper.text_pixels(chomper.MEAL)
 
 
-def test_last_frame_is_empty():
-    assert on_display(chomper.frames()[-1]) == set()
+def test_display_is_empty_when_the_chomper_has_left():
+    *_, (_, body, food, puff) = chomper.walk()
+    assert on_display(body | food | puff) == set()
+
+
+def test_verdict_closes_the_animation():
+    verdict = chomper.text_pixels(chomper.VERDICT)
+    assert chomper.frames()[-chomper.VERDICT_FRAMES:] == [verdict] * chomper.VERDICT_FRAMES
+    assert chomper.frames()[-chomper.VERDICT_FRAMES - 1] != verdict
+
+
+def test_text_is_centered_and_fits_the_display():
+    for text in (chomper.MEAL, chomper.VERDICT):
+        columns = [x for x, _ in chomper.text_pixels(text)]
+        assert 0 <= min(columns) and max(columns) < chomper.WIDTH
+        assert abs(min(columns) - (chomper.WIDTH - 1 - max(columns))) <= 1
+
+
+def test_text_with_unknown_letter_is_rejected():
+    with pytest.raises(KeyError):
+        chomper.text_pixels("X")
 
 
 def test_chomper_moves_one_column_per_frame():
@@ -23,7 +42,7 @@ def test_chomper_moves_one_column_per_frame():
 
 
 def test_eaten_pixels_never_come_back():
-    previous = chomper.letter_pixels()
+    previous = chomper.text_pixels(chomper.MEAL)
     for left, _, food, _ in chomper.walk():
         assert food <= previous
         assert all(x > left + chomper.RADIUS for x, _ in food)
