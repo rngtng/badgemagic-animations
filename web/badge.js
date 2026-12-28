@@ -1,8 +1,9 @@
 // The data format of the badge and its way over Bluetooth, as the original firmware expects them.
 // A frame is an array with one entry per pixel, row by row, true for a lit one.
 
-export const SERVICE = 0xfee0;
-export const CHARACTERISTIC = 0xfee1;
+// Written out in full: Bluefy on iOS rejects a request with the short numeric form (0xfee0).
+export const SERVICE = "0000fee0-0000-1000-8000-00805f9b34fb";
+export const CHARACTERISTIC = "0000fee1-0000-1000-8000-00805f9b34fb";
 
 const HEADER_SIZE = 64;
 const PACKET_SIZE = 16;
@@ -99,6 +100,11 @@ export function packets(bytes) {
     result.push(bytes.slice(start, start + PACKET_SIZE));
   }
   return result;
+}
+
+// Bluefy rejects with bare values such as 2 instead of an Error, which have no message.
+export function errorText(error) {
+  return error?.message || String(error);
 }
 
 // Lets the person pick a badge and writes the data to it. bluetooth is navigator.bluetooth.

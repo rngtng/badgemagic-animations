@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 
-import { CHARACTERISTIC, SERVICE, decodeFrame, messageBitmap, packets, payload, send, turned } from "./badge.js";
+import { CHARACTERISTIC, SERVICE, decodeFrame, errorText, messageBitmap, packets, payload, send, turned } from "./badge.js";
 
 const display = { width: 44, height: 11, framePitch: 48, framesPerMessage: 10, maxMessages: 8 };
 const options = { speed: 7, brightness: 25, date: new Date(2026, 11, 29, 13, 37, 42) };
@@ -129,4 +129,17 @@ test("send disconnects when a write fails", async () => {
 test("send passes on that the person picked no badge", async () => {
   const bluetooth = { requestDevice: async () => Promise.reject(new Error("cancelled")) };
   await assert.rejects(send(new Uint8Array(16), bluetooth), /cancelled/);
+});
+
+test("send names the service by its full UUID, as Bluefy cannot read numbers", async () => {
+  const { bluetooth, log } = fakeBluetooth();
+  await send(new Uint8Array(16), bluetooth);
+  const uuids = [...log.request.optionalServices, ...log.request.filters.flatMap((filter) => filter.services ?? [])];
+  assert.ok(uuids.length > 0);
+  for (const uuid of uuids) assert.match(uuid, /^0000fee0-0000-1000-8000-00805f9b34fb$/);
+});
+
+test("errorText copes with errors that are no Error", () => {
+  assert.equal(errorText(new Error("write failed")), "write failed");
+  assert.equal(errorText(2), "2");
 });
