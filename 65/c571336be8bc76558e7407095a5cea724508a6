@@ -1,0 +1,25 @@
+dog.py
+  s_eadb44fb641a4e::t_aeccbb125e04cb 1-102
+render.py
+  s_eadb44fb641a4e::t_f0c968f39307e1 13,30-31
+README.md
+  s_eadb44fb641a4e::t_f0c968f39307e1 8,19
+test_dog.py
+  s_eadb44fb641a4e::t_f0c968f39307e1 1-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "65c571336be8bc76558e7407095a5cea724508a6",
+  "prompts": {},
+  "sessions": {
+    "s_eadb44fb641a4e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9b05c092-9656-4bb0-a2b2-be9b3e1946db",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tobias Bielohlawek <tobias.bielohlawek@vinted.com>"
+    }
+  }
+}
