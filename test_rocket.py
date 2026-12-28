@@ -133,6 +133,12 @@ def test_rocket_is_cut_off_at_the_top_edge_and_then_gone():
     assert gone == list(range(min(gone), FLIGHT[-1] + 1))
 
 
+def test_stars_streak_on_alone_for_a_while_after_the_rocket_left():
+    alone = [number for number in FLIGHT if not on_display(craft(number))]
+    assert len(alone) > rocket.FRAMES // 8
+    assert all(rocket.frame(number) for number in alone)
+
+
 def test_stars_stand_still_as_single_dots_until_liftoff():
     still = rocket.star_pixels(0)
     assert len(still) == len(rocket.stars())

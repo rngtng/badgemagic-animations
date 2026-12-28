@@ -30,10 +30,10 @@ LEGS = 2
 NOZZLE = (4, 5, 6)
 GROUND = ROWS - 1
 PAD_TOP = GROUND - len(ROCKET)
-IGNITION = 6
-LIFTOFF = 14
+IGNITION = 3
+LIFTOFF = 9
 # Frames the empty pad is shown for at the end, before the loop puts the next rocket on it.
-PAD_FRAMES = 6
+PAD_FRAMES = 4
 # Frames after liftoff in which the rocket only creeps up the display, a row every other frame.
 CRUISE = 40
 # Frames after which the rocket gains another row per frame on its way out of the display.
