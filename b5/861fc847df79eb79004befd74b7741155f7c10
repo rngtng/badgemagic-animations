@@ -1,0 +1,27 @@
+.gitignore
+  s_eadb44fb641a4e::t_83149f39130566 1-5
+README.md
+  s_eadb44fb641a4e::t_7b8eca1e4e010c 1-17
+Taskfile.yaml
+  s_eadb44fb641a4e::t_3c628c36d4fa86 1-47
+chomper.py
+  s_eadb44fb641a4e::t_665b031416d6af 1-76
+test_chomper.py
+  s_eadb44fb641a4e::t_5a9472d353ddb5 1-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b5861fc847df79eb79004befd74b7741155f7c10",
+  "prompts": {},
+  "sessions": {
+    "s_eadb44fb641a4e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9b05c092-9656-4bb0-a2b2-be9b3e1946db",
+        "model": "unknown"
+      },
+      "human_author": "Tobias Bielohlawek <tobias.bielohlawek@vinted.com>"
+    }
+  }
+}
