@@ -20,11 +20,21 @@ tasks:
     cmds:
       - task: upload
 
+  list:
+    desc: List the animations
+    cmds:
+      - uv run render.py list
+
+  play:
+    desc: Play the animation in the terminal, without a badge. Stop with Ctrl-C.
+    cmds:
+      - uv run render.py play {{.ANIMATION}} --speed {{.SPEED}}
+
   generate:
     desc: Render the animation, one image per badge message
     cmds:
       - rm -rf {{.BUILD}}
-      - uv run render.py {{.ANIMATION}} {{.BUILD}} --top {{.TOP}}
+      - uv run render.py strips {{.ANIMATION}} {{.BUILD}} --top {{.TOP}}
 
   tool:
     desc: Fetch the pinned FOSSASIA upload tool

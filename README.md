@@ -25,7 +25,9 @@ Needs [Task](https://taskfile.dev), [uv](https://docs.astral.sh/uv/) and git. Th
 | Command | What it does |
 | --- | --- |
 | `task` | Render the animation and send it to the badge connected over USB |
-| `task preview` | Print the frames in the terminal, no badge needed |
+| `task list` | List the animations |
+| `task play` | Play the animation in the terminal, no badge needed. Stop with Ctrl-C |
+| `task preview` | Print the frames as the upload tool reads them, no badge needed |
 | `task generate` | Only render the images in `build/` |
 | `task test` | Run the tests |
 

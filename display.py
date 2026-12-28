@@ -13,6 +13,8 @@ FRAME_PITCH = 48
 FRAMES_PER_MESSAGE = 10
 MAX_MESSAGES = 8
 MAX_FRAMES = FRAMES_PER_MESSAGE * MAX_MESSAGES
+# Frames per second the original firmware plays at its speeds 1 to 8, as measured by the upload tool's authors.
+SPEED_FPS = (1.2, 1.3, 2.0, 2.4, 2.8, 4.5, 7.5, 15.0)
 
 
 def upright(frame, top):

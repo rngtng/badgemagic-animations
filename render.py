@@ -2,8 +2,11 @@
 # requires-python = ">=3.10"
 # dependencies = ["pillow"]
 # ///
-"""Renders an animation into the images that are sent to the badge."""
+"""Lists the animations, plays one in the terminal or renders it into the images sent to the badge."""
 import argparse
+import itertools
+import sys
+import time
 
 import automaton
 import chomper
@@ -19,13 +22,17 @@ import sand
 import scope
 import stack
 import terminal
-from display import upright, write_strips
+from display import HEIGHT, SPEED_FPS, WIDTH, upright, write_strips
 
 ANIMATIONS = {
     module.__name__: module
     for module in (automaton, chomper, fire, handshake, helix, hexcount, life, loading, rain, rocket, sand,
                    scope, stack, terminal)
 }
+
+# Two characters per pixel, as a terminal cell is about twice as high as wide.
+LIT, DARK = "██", " ·"
+CLEAR, HOME = "\x1b[2J", "\x1b[H"
 
 
 def flat_frames(name, top):
@@ -34,14 +41,55 @@ def flat_frames(name, top):
     return [upright(frame, top) for frame in frames] if animation.PORTRAIT else frames
 
 
+def listing():
+    """One line per animation: its name, how the badge is worn for it and its number of frames."""
+    return "\n".join(
+        "%-10s %-8s %2d frames" % (name, "upright" if animation.PORTRAIT else "flat", len(animation.frames()))
+        for name, animation in sorted(ANIMATIONS.items())
+    )
+
+
+def as_text(frame, portrait):
+    """The frame as lines of text, the way the badge is worn."""
+    columns, rows = (HEIGHT, WIDTH) if portrait else (WIDTH, HEIGHT)
+    return "\n".join("".join(LIT if (x, y) in frame else DARK for x in range(columns)) for y in range(rows))
+
+
+def play(name, speed, loops=None, out=sys.stdout, sleep=time.sleep):
+    """Plays the animation in the terminal at the pace of the badge, loops times or until it is interrupted."""
+    animation = ANIMATIONS[name]
+    frames = animation.frames()
+    out.write(CLEAR)
+    for _ in itertools.count() if loops is None else range(loops):
+        for frame in frames:
+            out.write(HOME + as_text(frame, animation.PORTRAIT) + "\n")
+            out.flush()
+            sleep(1 / SPEED_FPS[speed - 1])
+
+
 def main(args=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("animation", choices=sorted(ANIMATIONS))
-    parser.add_argument("directory")
-    parser.add_argument("--top", choices=("left", "right"), default="left",
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("list", help="list the animations")
+    player = commands.add_parser("play", help="play an animation in the terminal")
+    player.add_argument("animation", choices=sorted(ANIMATIONS))
+    player.add_argument("--speed", type=int, choices=range(1, len(SPEED_FPS) + 1), default=7)
+    player.add_argument("--loops", type=int, help="stop after that many runs instead of playing on")
+    strips = commands.add_parser("strips", help="render an animation into the images sent to the badge")
+    strips.add_argument("animation", choices=sorted(ANIMATIONS))
+    strips.add_argument("directory")
+    strips.add_argument("--top", choices=("left", "right"), default="left",
                         help="end of the display that points up, for animations made for a badge worn upright")
     options = parser.parse_args(args)
-    return write_strips(flat_frames(options.animation, options.top), options.directory)
+    if options.command == "list":
+        print(listing())
+    elif options.command == "play":
+        try:
+            play(options.animation, options.speed, options.loops)
+        except KeyboardInterrupt:
+            pass
+    else:
+        return write_strips(flat_frames(options.animation, options.top), options.directory)
 
 
 if __name__ == "__main__":
