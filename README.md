@@ -1,6 +1,6 @@
 # Badge chomper
 
-Animation for the 44x11 LED name badge: a chomper eats the letters A, F and D.
+Animation for the 44x11 LED name badge: a chomper eats the letters A, F and D and lets a little puff go.
 
 Needs [Task](https://taskfile.dev), [uv](https://docs.astral.sh/uv/) and git. The upload uses the
 [FOSSASIA upload tool](https://github.com/fossasia/led-name-badge-ls32), which `task` fetches by itself.
@@ -17,4 +17,5 @@ Unplug the badge to watch the animation, while plugged in it may only show that 
 The original firmware plays only 10 frames per message, so the animation is spread over several messages,
 which the badge plays one after another.
 
-Letters and positions are set at the top of `chomper.py`, the speed in `Taskfile.yaml`.
+Speed (1 slow to 8 fast) and brightness (25, 50, 75 or 100 percent) can be passed along:
+`task SPEED=6 BRIGHTNESS=50`. Letters and positions are set at the top of `chomper.py`.

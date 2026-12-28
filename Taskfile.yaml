@@ -3,10 +3,12 @@ version: '3'
 vars:
   PARTS: build/part-*.png
   # 1 (slow) to 8 (fast)
-  SPEED: 7
+  SPEED: '{{.SPEED | default 7}}'
+  # Percent. The badge knows 25, 50, 75 and 100.
+  BRIGHTNESS: '{{.BRIGHTNESS | default 100}}'
   TOOL_DIR: .vendor/led-name-badge-ls32
   TOOL_REV: ce2ff5c370d4a9d8b1b6a8c0060eea2029484f2d
-  BADGE: uv run --with hidapi --with pillow {{.TOOL_DIR}}/badge --frame-width 48 --mode 5 --speed {{.SPEED}}
+  BADGE: uv run --with hidapi --with pillow {{.TOOL_DIR}}/badge --frame-width 48 --mode 5 --speed {{.SPEED}} --brightness {{.BRIGHTNESS}}
 
 tasks:
   default:

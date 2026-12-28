@@ -17,14 +17,35 @@ def test_last_frame_is_empty():
 
 
 def test_chomper_moves_one_column_per_frame():
-    leftmost = [min(x for x, _ in frame) for frame in chomper.frames()]
-    assert all(b - a == 1 for a, b in zip(leftmost, leftmost[1:]))
+    lefts = [left for left, *_ in chomper.walk()]
+    assert lefts == list(range(lefts[0], lefts[0] + len(lefts)))
+    assert lefts[0] <= -chomper.DIAMETER and lefts[-1] >= chomper.WIDTH
 
 
 def test_eaten_pixels_never_come_back():
-    for frame in chomper.frames():
-        left = min(x for x, _ in frame)
-        assert all(x > left + chomper.RADIUS for x, _ in frame - chomper.chomper_pixels(left, 0))
+    previous = chomper.letter_pixels()
+    for left, _, food, _ in chomper.walk():
+        assert food <= previous
+        assert all(x > left + chomper.RADIUS for x, _ in food)
+        previous = food
+    assert not previous
+
+
+def test_puff_comes_after_the_last_letter_and_stays_behind_the_chomper():
+    puffs = [(left, food, puff) for left, _, food, puff in chomper.walk() if puff]
+    assert len(puffs) == len(chomper.PUFF) * chomper.PUFF_FRAMES_PER_STAGE
+    assert all(not food for _, food, _ in puffs)
+    assert all(0 <= x < left for left, _, puff in puffs for x, _ in puff)
+
+
+def test_puff_is_gone_after_its_last_stage():
+    last = len(chomper.PUFF) * chomper.PUFF_FRAMES_PER_STAGE
+    assert chomper.puff_pixels(last - 1, 20)
+    assert chomper.puff_pixels(last, 20) == set()
+
+
+def test_puff_is_placed_by_its_right_edge():
+    assert max(x for x, _ in chomper.puff_pixels(0, 20)) == 20
 
 
 def test_wider_jaws_remove_more_of_the_body():

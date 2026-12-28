@@ -27,6 +27,17 @@ FONT = {
 LETTERS = (("A", 10), ("F", 19), ("D", 28))
 LETTER_TOP = 1
 
+# The puff the chomper lets go after the last letter, from a tight cloud to a few specks.
+PUFF = (
+    [".......", ".......", ".....##", ".....##", "......."],
+    [".......", "...###.", "..#####", "...###.", "......."],
+    [".##.##.", "#..#..#", "#.....#", ".#...#.", "..###.."],
+    [".#...#.", "...#...", "#.....#", "...#...", ".#...#."],
+    ["#.....#", ".......", "...#...", ".......", "#.....#"],
+)
+PUFF_TOP = 4
+PUFF_FRAMES_PER_STAGE = 3
+
 
 def letter_pixels():
     return {
@@ -53,20 +64,41 @@ def chomper_pixels(left, jaw_slope):
     return pixels
 
 
-def frames():
-    """The chomper walks in from beyond the left edge and out at the right one, a column per frame.
+def puff_pixels(age, right):
+    """The puff a number of frames after it came out, with its right edge at the given column."""
+    stage = age // PUFF_FRAMES_PER_STAGE
+    if stage >= len(PUFF):
+        return set()
+    rows = PUFF[stage]
+    return {
+        (right - len(row) + 1 + x, PUFF_TOP + y)
+        for y, row in enumerate(rows)
+        for x, cell in enumerate(row)
+        if cell == "#"
+    }
+
+
+def walk():
+    """Yields the left edge of the chomper and the pixels of chomper, letters and puff, frame by frame.
+        The chomper walks in from beyond the left edge and out at the right one, a column per frame.
         The walk starts and ends a bit further out, so that it fills whole messages.
     """
     padding = -(WIDTH + DIAMETER + 1) % FRAMES_PER_MESSAGE
     start = -DIAMETER - padding // 2
     food = letter_pixels()
-    result = []
+    puff_frame = puff_right = None
     for i, left in enumerate(range(start, start + WIDTH + DIAMETER + 1 + padding)):
         body = chomper_pixels(left, BITE[i % len(BITE)])
         # Whatever the jaws touched is bitten off, and what passed the throat is swallowed.
         food = {(x, y) for x, y in food - body if x > left + RADIUS}
-        result.append(food | body)
-    return result
+        if not food and puff_frame is None:
+            puff_frame, puff_right = i, left - 1
+        puff = set() if puff_frame is None else puff_pixels(i - puff_frame, puff_right)
+        yield left, body, food, puff
+
+
+def frames():
+    return [body | food | puff for _, body, food, puff in walk()]
 
 
 def render(directory):
