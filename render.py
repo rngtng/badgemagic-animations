@@ -7,6 +7,7 @@ import argparse
 
 import automaton
 import chomper
+import fire
 import handshake
 import helix
 import hexcount
@@ -22,8 +23,8 @@ from display import upright, write_strips
 
 ANIMATIONS = {
     module.__name__: module
-    for module in (automaton, chomper, handshake, helix, hexcount, life, loading, rain, rocket, sand, scope,
-                   stack, terminal)
+    for module in (automaton, chomper, fire, handshake, helix, hexcount, life, loading, rain, rocket, sand,
+                   scope, stack, terminal)
 }
 
 

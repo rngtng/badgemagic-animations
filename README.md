@@ -12,6 +12,7 @@ Animations for the 44x11 LED name badge with its original firmware.
 | `scope` | flat | An oscilloscope trace turns from sine to square to sawtooth. |
 | `terminal` | flat | `rm -rf /` is typed, the display falls apart and ends in a segfault. |
 | `automaton` | upright | Sierpinski triangles grow from a cellular automaton. |
+| `fire` | upright | The demoscene fire effect: embers below, flames and sparks above. |
 | `helix` | upright | A DNA double helix turns. |
 | `rain` | upright | Code rain. |
 | `rocket` | upright | A rocket lifts off and leaves through the top. |
