@@ -52,9 +52,9 @@ A new animation is a module with a `frames()` function, listed in `render.py`.
 ## Web app
 
 `web/` is a static page that previews the animations and sends one to the badge over Bluetooth, without
-the cable and the upload tool. `task serve` writes the animations into it and serves it on
-http://localhost:8000.
+the cable and the upload tool. It is published at https://www.rngtng.com/badgemagic-animations/ with every
+push to `main`. `task serve` writes the animations into it and serves it on http://localhost:8000.
 
 It needs a browser with Web Bluetooth: Chrome on Android or on a computer. Safari and other browsers on
 an iPhone have none; the Bluefy browser does. Browsers only allow Bluetooth on pages served over HTTPS or
-from localhost, so a phone needs the page hosted somewhere with HTTPS.
+from localhost, so the page sends itself to HTTPS when it is opened without.

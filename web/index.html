@@ -70,6 +70,10 @@
 
 <div class="grid" id="animations"></div>
 
+<script>
+  // Browsers offer Bluetooth only to pages served over HTTPS or from localhost.
+  if (!isSecureContext && location.protocol === "http:") location.protocol = "https:";
+</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
