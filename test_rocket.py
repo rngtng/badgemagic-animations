@@ -3,8 +3,8 @@ import pytest
 import rocket
 from display import FRAMES_PER_MESSAGE, HEIGHT, MAX_FRAMES, WIDTH, upright
 
-FLIGHT = range(rocket.LIFTOFF, rocket.FRAMES - rocket.PAD_FRAMES)
-BURNING = range(rocket.IGNITION, rocket.FRAMES - rocket.PAD_FRAMES)
+FLIGHT = range(rocket.LIFTOFF, rocket.FRAMES - rocket.FADE_IN)
+BURNING = range(rocket.IGNITION, rocket.FRAMES - rocket.FADE_IN)
 
 
 def top(number):
@@ -121,7 +121,7 @@ def test_rocket_never_moves_down_and_leaves_faster_than_it_cruised():
 
 
 def test_every_frame_shows_the_rocket_where_it_has_climbed_to():
-    for number in range(rocket.FRAMES - rocket.PAD_FRAMES):
+    for number in range(rocket.FRAMES - rocket.FADE_IN):
         assert on_display(craft(number)) <= rocket.frame(number)
 
 
@@ -155,12 +155,12 @@ def test_stars_streak_downwards_in_flight():
 
 
 def test_sky_does_not_run_out_of_stars():
-    rows = {y for _, y in rocket.frame(FLIGHT[-1])}
+    rows = {y for _, y in on_display(rocket.star_pixels(len(FLIGHT) - 1))}
     assert min(rows) < 2 * rocket.STAR_SPACING
 
 
 def test_stars_keep_their_distance_from_the_rocket():
-    for number in range(rocket.FRAMES - rocket.PAD_FRAMES):
+    for number in range(rocket.FRAMES - rocket.FADE_IN):
         body = craft(number)
         around = {(x + dx, y + dy) for x, y in body for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
         assert rocket.frame(number) & around <= body | rocket.ground_pixels(number - rocket.LIFTOFF)
@@ -172,19 +172,28 @@ def test_ground_sinks_out_of_sight_at_liftoff():
     assert not on_display(rocket.ground_pixels(1))
 
 
-def test_pad_is_empty_at_the_end():
-    pad = rocket.frames()[-rocket.PAD_FRAMES:]
-    assert rocket.PAD_FRAMES > 0
-    assert all(frame == pad[0] for frame in pad)
-    assert pad[0] == on_display(rocket.ground_pixels(0) | rocket.star_pixels(0))
-    assert not rocket.rocket_pixels(rocket.PAD_TOP) <= pad[0]
+def test_streaks_thin_out_at_the_end_of_the_flight():
+    fading = FLIGHT[-rocket.FADE_OUT:]
+    whole = [rocket.scene(number - rocket.LIFTOFF) for number in fading]
+    shares = [len(rocket.frame(number)) / len(scene) for number, scene in zip(fading, whole)]
+    assert all(rocket.frame(number) < scene for number, scene in zip(fading, whole))
+    assert shares[0] > 2 * shares[-1] > 0
+    assert rocket.frame(fading[0] - 1) == rocket.scene(fading[0] - 1 - rocket.LIFTOFF)
 
 
-def test_last_frame_becomes_the_first_by_putting_a_rocket_on_the_pad():
-    first, last = rocket.frame(0), rocket.frame(rocket.FRAMES - 1)
-    standing = rocket.rocket_pixels(rocket.PAD_TOP)
-    assert first - last <= standing
-    assert first - standing <= last
+def test_first_frame_builds_up_at_the_end():
+    building = rocket.frames()[-rocket.FADE_IN:] + [rocket.frame(0)]
+    assert rocket.FADE_IN > 0
+    assert all(before < after for before, after in zip(building, building[1:]))
+    assert len(building[0]) < len(rocket.frame(0)) / 2
+
+
+def test_faded_at_its_limits():
+    pixels = rocket.frame(0)
+    assert rocket.faded(pixels, 0) == set()
+    assert rocket.faded(pixels, 1) == pixels
+    assert rocket.faded(set(), 0.5) == set()
+    assert rocket.faded(pixels, 0.3) <= rocket.faded(pixels, 0.6)
 
 
 @pytest.mark.parametrize("number", [-1, rocket.FRAMES, rocket.FRAMES + 7])
