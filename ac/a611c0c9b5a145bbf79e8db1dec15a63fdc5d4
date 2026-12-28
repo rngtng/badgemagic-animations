@@ -1,0 +1,22 @@
+chomper.py
+  s_eadb44fb641a4e::t_4573da915ad988 11,13-15,18-20,22-23,36,40,44,52,55-59,68
+test_chomper.py
+  s_eadb44fb641a4e::t_95a92e79a72aca 6-7,10-11,14-18,21-32
+  s_eadb44fb641a4e::t_89c61d503a1dc4 19-20,40-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "aca611c0c9b5a145bbf79e8db1dec15a63fdc5d4",
+  "prompts": {},
+  "sessions": {
+    "s_eadb44fb641a4e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9b05c092-9656-4bb0-a2b2-be9b3e1946db",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tobias Bielohlawek <tobias.bielohlawek@vinted.com>"
+    }
+  }
+}
