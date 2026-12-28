@@ -4,9 +4,9 @@ vars:
   GIF: build/chomper.gif
   TOOL_DIR: .vendor/led-name-badge-ls32
   TOOL_REV: ce2ff5c370d4a9d8b1b6a8c0060eea2029484f2d
-  # 1 (slow) to 8 (fast). Set by hand, the tool's guess from the GIF timing runs too fast on the original firmware.
-  SPEED: '{{.SPEED | default 3}}'
-  BADGE: uv run --with hidapi --with pillow {{.TOOL_DIR}}/badge
+  # The original firmware steps 48 columns per animation frame, although the display has 44.
+  # With 44 the picture drifts sideways and plays at the wrong speed.
+  BADGE: uv run --with hidapi --with pillow {{.TOOL_DIR}}/badge --frame-width 48
 
 tasks:
   default:
@@ -35,13 +35,13 @@ tasks:
     desc: Print the frames as the badge would show them, without a badge
     deps: [generate, tool]
     cmds:
-      - '{{.BADGE}} -s {{.SPEED}} --preview {{.GIF}}'
+      - '{{.BADGE}} --preview {{.GIF}}'
 
   upload:
     desc: Send the animation to the badge connected over USB
     deps: [generate, tool]
     cmds:
-      - '{{.BADGE}} -s {{.SPEED}} {{.GIF}}'
+      - '{{.BADGE}} {{.GIF}}'
 
   test:
     desc: Run the tests

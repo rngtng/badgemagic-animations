@@ -24,4 +24,3 @@ def test_gif_fits_the_badge(tmp_path):
     with Image.open(path) as gif:
         assert gif.size == (chomper.WIDTH, chomper.HEIGHT)
         assert gif.n_frames == chomper.FRAMES
-        assert chomper.WIDTH * gif.n_frames % 8 == 0

@@ -14,6 +14,4 @@ Needs [Task](https://taskfile.dev), [uv](https://docs.astral.sh/uv/) and git. Th
 
 Unplug the badge to watch the animation, while plugged in it may only show that it is charging.
 
-Too fast or too slow? Pass a speed from 1 (slow) to 8 (fast): `task SPEED=2`.
-
-Letters and positions are set at the top of `chomper.py`.
+Letters, positions and timing are set at the top of `chomper.py`.

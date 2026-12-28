@@ -8,10 +8,9 @@ import sys
 from PIL import Image
 
 WIDTH, HEIGHT = 44, 11
-FRAME_MS = 250
+FRAME_MS = 500
 STEP = 5
 RADIUS = 5
-# The badge stores whole bytes of columns, so the frame count has to keep WIDTH * frames divisible by 8.
 FRAMES = 8
 
 FONT = {
