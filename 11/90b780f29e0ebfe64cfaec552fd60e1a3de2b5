@@ -1,0 +1,21 @@
+README.md
+  s_eadb44fb641a4e::t_03d3e15443c003 55-56,60
+web/index.html
+  s_eadb44fb641a4e::t_fa9add288bac96 73-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1190b780f29e0ebfe64cfaec552fd60e1a3de2b5",
+  "prompts": {},
+  "sessions": {
+    "s_eadb44fb641a4e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9b05c092-9656-4bb0-a2b2-be9b3e1946db",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tobias Bielohlawek <23027+rngtng@users.noreply.github.com>"
+    }
+  }
+}
