@@ -2,6 +2,8 @@
 
 A frame is the set of lit pixels as (column, row), counted from the top left of the badge lying flat.
 """
+import random
+from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image
@@ -15,6 +17,24 @@ MAX_MESSAGES = 8
 MAX_FRAMES = FRAMES_PER_MESSAGE * MAX_MESSAGES
 # Frames per second the original firmware plays at its speeds 1 to 8, as measured by the upload tool's authors.
 SPEED_FPS = (1.2, 1.3, 2.0, 2.4, 2.8, 4.5, 7.5, 15.0)
+
+
+@lru_cache
+def _dither():
+    """A fixed share for every pixel, flat or upright. Fixed, so that a pixel that went out in a fade
+        does not come back.
+    """
+    rng = random.Random(WIDTH * HEIGHT)
+    side = max(WIDTH, HEIGHT)
+    return {(x, y): rng.random() for x in range(side) for y in range(side)}
+
+
+def faded(frame, brightness):
+    """The LEDs know no grey, so a fade is a dissolve: the share of the frame that is left at a brightness
+        from 0 (none) to 1 (all). Pixels beyond the display are dropped.
+    """
+    dither = _dither()
+    return {pixel for pixel in frame if pixel in dither and dither[pixel] < brightness}
 
 
 def upright(frame, top):

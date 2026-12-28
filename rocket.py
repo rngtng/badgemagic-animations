@@ -3,9 +3,8 @@ the stars streak past it faster and faster, so it stays in sight although it gai
 leaves through the top, the streaks thin out and the next rocket on its pad builds up out of the dark.
 """
 import random
-from functools import lru_cache
 
-from display import HEIGHT as COLUMNS, WIDTH as ROWS
+from display import HEIGHT as COLUMNS, WIDTH as ROWS, faded
 
 PORTRAIT = True
 FRAMES = 80
@@ -33,8 +32,7 @@ GROUND = ROWS - 1
 PAD_TOP = GROUND - len(ROCKET)
 IGNITION = 3
 LIFTOFF = 9
-# The LEDs know no grey, so a fade is a dissolve: frames in which the streaks lose more and more pixels at
-# the end of the flight, and frames in which the first frame gains them after that.
+# Frames in which the streaks fade at the end of the flight, and in which the first frame fades in after that.
 FADE_OUT = 5
 FADE_IN = 4
 # Frames after liftoff in which the rocket only creeps up the display, a row every other frame.
@@ -119,18 +117,6 @@ def scene(time, craft=frozenset()):
     halo = {(x + dx, y + dy) for x, y in craft for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
     lit = craft | ground_pixels(time) | (star_pixels(time) - halo)
     return {(x, y) for x, y in lit if 0 <= x < COLUMNS and 0 <= y < ROWS}
-
-
-@lru_cache
-def dither():
-    """A fixed share for every pixel. Fixed, so that a pixel that went out in a fade does not come back."""
-    rng = random.Random(SEED - 1)
-    return {(x, y): rng.random() for x in range(COLUMNS) for y in range(ROWS)}
-
-
-def faded(pixels, brightness):
-    """The share of the pixels that is left at a brightness from 0 (none) to 1 (all)."""
-    return {pixel for pixel in pixels if dither()[pixel] < brightness}
 
 
 def frame(number):

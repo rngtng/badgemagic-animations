@@ -49,3 +49,23 @@ def test_write_strips_leaves_out_pixels_beyond_the_display(tmp_path):
 def test_write_strips_rejects_more_frames_than_the_badge_stores(tmp_path):
     with pytest.raises(ValueError):
         display.write_strips([set()] * (display.MAX_FRAMES + 1), tmp_path)
+
+
+def test_faded_at_its_limits():
+    frame = {(x, y) for x in range(display.WIDTH) for y in range(display.HEIGHT)}
+    assert display.faded(frame, 0) == set()
+    assert display.faded(frame, 1) == frame
+    assert display.faded(set(), 0.5) == set()
+
+
+def test_faded_loses_pixels_steadily_and_none_comes_back():
+    frame = {(x, y) for x in range(display.WIDTH) for y in range(display.HEIGHT)}
+    steps = [display.faded(frame, share / 10) for share in range(11)]
+    assert all(darker <= brighter for darker, brighter in zip(steps, steps[1:]))
+    assert abs(len(steps[5]) - len(frame) / 2) < len(frame) / 10
+
+
+def test_faded_works_for_upright_frames_and_drops_what_is_beyond_the_display():
+    upright_corner = (display.HEIGHT - 1, display.WIDTH - 1)
+    assert display.faded({upright_corner}, 1) == {upright_corner}
+    assert display.faded({(-1, 0), (0, display.WIDTH)}, 1) == set()

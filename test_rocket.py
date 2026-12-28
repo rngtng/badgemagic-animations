@@ -188,14 +188,6 @@ def test_first_frame_builds_up_at_the_end():
     assert len(building[0]) < len(rocket.frame(0)) / 2
 
 
-def test_faded_at_its_limits():
-    pixels = rocket.frame(0)
-    assert rocket.faded(pixels, 0) == set()
-    assert rocket.faded(pixels, 1) == pixels
-    assert rocket.faded(set(), 0.5) == set()
-    assert rocket.faded(pixels, 0.3) <= rocket.faded(pixels, 0.6)
-
-
 @pytest.mark.parametrize("number", [-1, rocket.FRAMES, rocket.FRAMES + 7])
 def test_frame_outside_the_animation_is_rejected(number):
     with pytest.raises(ValueError):
