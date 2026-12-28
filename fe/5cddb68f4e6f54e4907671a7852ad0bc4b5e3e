@@ -1,0 +1,19 @@
+web/index.html
+  s_eadb44fb641a4e::t_2df1e3bb7cc3f1 74-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fe5cddb68f4e6f54e4907671a7852ad0bc4b5e3e",
+  "prompts": {},
+  "sessions": {
+    "s_eadb44fb641a4e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9b05c092-9656-4bb0-a2b2-be9b3e1946db",
+        "model": "unknown"
+      },
+      "human_author": "Tobias Bielohlawek <23027+rngtng@users.noreply.github.com>"
+    }
+  }
+}
