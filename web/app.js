@@ -1,4 +1,4 @@
-import { decodeFrame, payload, send, turned } from "./badge.js";
+import { decodeFrame, errorText, payload, send, turned } from "./badge.js";
 
 const BRIGHTNESSES = [25, 50, 75, 100];
 // For a badge worn upright: the end of the display that points up.
@@ -125,8 +125,8 @@ async function upload() {
     status(`${current.name} is on the badge.`);
   } catch (error) {
     // Closing the list of devices is no failure worth a red line.
-    const cancelled = error.name === "NotFoundError";
-    status(cancelled ? "Nothing sent." : `That did not work: ${error.message}`, !cancelled);
+    const cancelled = error?.name === "NotFoundError";
+    status(cancelled ? "Nothing sent." : `That did not work: ${errorText(error)}`, !cancelled);
   } finally {
     elements.send.disabled = false;
     elements.progress.hidden = true;
