@@ -1,3 +1,4 @@
+import pytest
 from PIL import Image
 
 import chomper
@@ -17,14 +18,13 @@ def test_last_frame_is_empty():
 
 def test_chomper_moves_one_column_per_frame():
     leftmost = [min(x for x, _ in frame) for frame in chomper.frames()]
-    assert leftmost == list(range(-chomper.DIAMETER, chomper.WIDTH + 1))
+    assert all(b - a == 1 for a, b in zip(leftmost, leftmost[1:]))
 
 
 def test_eaten_pixels_never_come_back():
-    lefts = range(-chomper.DIAMETER, chomper.WIDTH + 1)
-    left_of_chomper = [{(x, y) for x, y in frame if x < left}
-                       for left, frame in zip(lefts, chomper.frames())]
-    assert all(not pixels for pixels in left_of_chomper)
+    for frame in chomper.frames():
+        left = min(x for x, _ in frame)
+        assert all(x > left + chomper.RADIUS for x, _ in frame - chomper.chomper_pixels(left, 0))
 
 
 def test_wider_jaws_remove_more_of_the_body():
@@ -32,11 +32,24 @@ def test_wider_jaws_remove_more_of_the_body():
     assert wide < half < shut
 
 
-def test_gif_fits_the_badge(tmp_path):
-    path = tmp_path / "out.gif"
-    chomper.render(path)
-    with Image.open(path) as gif:
-        assert gif.size == (chomper.WIDTH, chomper.HEIGHT)
-        # Pillow merges a frame into the one before, if both look the same.
-        shown = [on_display(frame) for frame in chomper.frames()]
-        assert gif.n_frames == 1 + sum(a != b for a, b in zip(shown, shown[1:]))
+def test_frames_fill_whole_messages():
+    assert len(chomper.frames()) % chomper.FRAMES_PER_MESSAGE == 0
+
+
+def test_render_writes_one_strip_per_message(tmp_path):
+    paths = chomper.render(tmp_path / "out")
+    assert [path.name for path in paths] == ["part-%d.png" % n for n in range(1, len(paths) + 1)]
+    lit = set()
+    for number, path in enumerate(paths):
+        with Image.open(path) as strip:
+            assert strip.size == (chomper.FRAMES_PER_MESSAGE * chomper.FRAME_PITCH, chomper.HEIGHT)
+            lit |= {(number, x, y) for x in range(strip.width) for y in range(strip.height) if strip.getpixel((x, y))}
+    expected = {(i // chomper.FRAMES_PER_MESSAGE, i % chomper.FRAMES_PER_MESSAGE * chomper.FRAME_PITCH + x, y)
+                for i, frame in enumerate(chomper.frames()) for x, y in on_display(frame)}
+    assert lit == expected
+
+
+def test_render_rejects_more_frames_than_the_badge_stores(tmp_path, monkeypatch):
+    monkeypatch.setattr(chomper, "MAX_MESSAGES", 1)
+    with pytest.raises(ValueError):
+        chomper.render(tmp_path)

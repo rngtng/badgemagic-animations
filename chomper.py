@@ -4,11 +4,16 @@
 # ///
 """Renders the badge animation: a chomper that eats the letters instead of dots."""
 import sys
+from pathlib import Path
 
 from PIL import Image
 
 WIDTH, HEIGHT = 44, 11
-FRAME_MS = 133
+# Limits of the original firmware: it steps 48 columns per animation frame although the display has 44,
+# plays 10 frames of a message before it goes on to the next one, and stores 8 messages.
+FRAME_PITCH = 48
+FRAMES_PER_MESSAGE = 10
+MAX_MESSAGES = 8
 RADIUS = 5
 DIAMETER = 2 * RADIUS + 1
 # How far the jaws are open in the frames of one bite, as the slope of the jaw line. 0 is shut.
@@ -49,10 +54,14 @@ def chomper_pixels(left, jaw_slope):
 
 
 def frames():
-    """The chomper walks in from beyond the left edge and out at the right one, a column per frame."""
+    """The chomper walks in from beyond the left edge and out at the right one, a column per frame.
+        The walk starts and ends a bit further out, so that it fills whole messages.
+    """
+    padding = -(WIDTH + DIAMETER + 1) % FRAMES_PER_MESSAGE
+    start = -DIAMETER - padding // 2
     food = letter_pixels()
     result = []
-    for i, left in enumerate(range(-DIAMETER, WIDTH + 1)):
+    for i, left in enumerate(range(start, start + WIDTH + DIAMETER + 1 + padding)):
         body = chomper_pixels(left, BITE[i % len(BITE)])
         # Whatever the jaws touched is bitten off, and what passed the throat is swallowed.
         food = {(x, y) for x, y in food - body if x > left + RADIUS}
@@ -60,15 +69,24 @@ def frames():
     return result
 
 
-def render(path):
-    images = []
-    for lit in frames():
-        image = Image.new("1", (WIDTH, HEIGHT), 0)
-        for x, y in lit:
-            if 0 <= x < WIDTH:
-                image.putpixel((x, y), 1)
-        images.append(image)
-    images[0].save(path, save_all=True, append_images=images[1:], duration=FRAME_MS, loop=0)
+def render(directory):
+    """Writes one image per message, with its frames side by side, and returns the files in playing order."""
+    all_frames = frames()
+    messages = [all_frames[i:i + FRAMES_PER_MESSAGE] for i in range(0, len(all_frames), FRAMES_PER_MESSAGE)]
+    if len(messages) > MAX_MESSAGES:
+        raise ValueError("%d frames do not fit into %d messages" % (len(all_frames), MAX_MESSAGES))
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for number, message in enumerate(messages, 1):
+        strip = Image.new("1", (len(message) * FRAME_PITCH, HEIGHT), 0)
+        for i, lit in enumerate(message):
+            for x, y in lit:
+                if 0 <= x < WIDTH:
+                    strip.putpixel((i * FRAME_PITCH + x, y), 1)
+        paths.append(directory / ("part-%d.png" % number))
+        strip.save(paths[-1])
+    return paths
 
 
 if __name__ == "__main__":

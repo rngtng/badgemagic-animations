@@ -9,9 +9,12 @@ Needs [Task](https://taskfile.dev), [uv](https://docs.astral.sh/uv/) and git. Th
 | --- | --- |
 | `task` | Render the animation and send it to the badge connected over USB |
 | `task preview` | Print the frames in the terminal, no badge needed |
-| `task generate` | Only render `build/chomper.gif` |
+| `task generate` | Only render the images in `build/` |
 | `task test` | Run the tests |
 
 Unplug the badge to watch the animation, while plugged in it may only show that it is charging.
 
-Letters, positions and timing are set at the top of `chomper.py`.
+The original firmware plays only 10 frames per message, so the animation is spread over several messages,
+which the badge plays one after another.
+
+Letters and positions are set at the top of `chomper.py`, the speed in `Taskfile.yaml`.

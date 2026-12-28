@@ -1,12 +1,12 @@
 version: '3'
 
 vars:
-  GIF: build/chomper.gif
+  PARTS: build/part-*.png
+  # 1 (slow) to 8 (fast)
+  SPEED: 7
   TOOL_DIR: .vendor/led-name-badge-ls32
   TOOL_REV: ce2ff5c370d4a9d8b1b6a8c0060eea2029484f2d
-  # The original firmware steps 48 columns per animation frame, although the display has 44.
-  # With 44 the picture drifts sideways and plays at the wrong speed.
-  BADGE: uv run --with hidapi --with pillow {{.TOOL_DIR}}/badge --frame-width 48
+  BADGE: uv run --with hidapi --with pillow {{.TOOL_DIR}}/badge --frame-width 48 --mode 5 --speed {{.SPEED}}
 
 tasks:
   default:
@@ -15,12 +15,12 @@ tasks:
       - task: upload
 
   generate:
-    desc: Render the animation as a GIF
+    desc: Render the animation, one image per badge message
     sources: [chomper.py]
-    generates: ['{{.GIF}}']
+    generates: ['{{.PARTS}}']
     cmds:
-      - mkdir -p build
-      - uv run chomper.py {{.GIF}}
+      - rm -rf build
+      - uv run chomper.py build
 
   tool:
     desc: Fetch the pinned FOSSASIA upload tool
@@ -35,13 +35,13 @@ tasks:
     desc: Print the frames as the badge would show them, without a badge
     deps: [generate, tool]
     cmds:
-      - '{{.BADGE}} --preview {{.GIF}}'
+      - '{{.BADGE}} --preview {{.PARTS}}'
 
   upload:
     desc: Send the animation to the badge connected over USB
     deps: [generate, tool]
     cmds:
-      - '{{.BADGE}} {{.GIF}}'
+      - '{{.BADGE}} {{.PARTS}}'
 
   test:
     desc: Run the tests
