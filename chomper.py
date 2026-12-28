@@ -1,19 +1,7 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["pillow"]
-# ///
-"""Renders the badge animation: a chomper that eats the letters instead of dots."""
-import sys
-from pathlib import Path
+"""A chomper that eats letters instead of dots, lets a few puffs go and leaves a verdict behind."""
+from display import FRAMES_PER_MESSAGE, HEIGHT, WIDTH
 
-from PIL import Image
-
-WIDTH, HEIGHT = 44, 11
-# Limits of the original firmware: it steps 48 columns per animation frame although the display has 44,
-# plays 10 frames of a message before it goes on to the next one, and stores 8 messages.
-FRAME_PITCH = 48
-FRAMES_PER_MESSAGE = 10
-MAX_MESSAGES = 8
+PORTRAIT = False
 RADIUS = 5
 DIAMETER = 2 * RADIUS + 1
 # How far the jaws are open in the frames of one bite, as the slope of the jaw line. 0 is shut.
@@ -116,27 +104,3 @@ def walk():
 
 def frames():
     return [body | food | puff for _, body, food, puff in walk()] + [text_pixels(VERDICT)] * VERDICT_FRAMES
-
-
-def render(directory):
-    """Writes one image per message, with its frames side by side, and returns the files in playing order."""
-    all_frames = frames()
-    messages = [all_frames[i:i + FRAMES_PER_MESSAGE] for i in range(0, len(all_frames), FRAMES_PER_MESSAGE)]
-    if len(messages) > MAX_MESSAGES:
-        raise ValueError("%d frames do not fit into %d messages" % (len(all_frames), MAX_MESSAGES))
-    directory = Path(directory)
-    directory.mkdir(parents=True, exist_ok=True)
-    paths = []
-    for number, message in enumerate(messages, 1):
-        strip = Image.new("1", (len(message) * FRAME_PITCH, HEIGHT), 0)
-        for i, lit in enumerate(message):
-            for x, y in lit:
-                if 0 <= x < WIDTH:
-                    strip.putpixel((i * FRAME_PITCH + x, y), 1)
-        paths.append(directory / ("part-%d.png" % number))
-        strip.save(paths[-1])
-    return paths
-
-
-if __name__ == "__main__":
-    render(sys.argv[1])

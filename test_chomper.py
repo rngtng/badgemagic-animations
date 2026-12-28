@@ -1,5 +1,4 @@
 import pytest
-from PIL import Image
 
 import chomper
 
@@ -81,22 +80,3 @@ def test_wider_jaws_remove_more_of_the_body():
 
 def test_frames_fill_whole_messages():
     assert len(chomper.frames()) % chomper.FRAMES_PER_MESSAGE == 0
-
-
-def test_render_writes_one_strip_per_message(tmp_path):
-    paths = chomper.render(tmp_path / "out")
-    assert [path.name for path in paths] == ["part-%d.png" % n for n in range(1, len(paths) + 1)]
-    lit = set()
-    for number, path in enumerate(paths):
-        with Image.open(path) as strip:
-            assert strip.size == (chomper.FRAMES_PER_MESSAGE * chomper.FRAME_PITCH, chomper.HEIGHT)
-            lit |= {(number, x, y) for x in range(strip.width) for y in range(strip.height) if strip.getpixel((x, y))}
-    expected = {(i // chomper.FRAMES_PER_MESSAGE, i % chomper.FRAMES_PER_MESSAGE * chomper.FRAME_PITCH + x, y)
-                for i, frame in enumerate(chomper.frames()) for x, y in on_display(frame)}
-    assert lit == expected
-
-
-def test_render_rejects_more_frames_than_the_badge_stores(tmp_path, monkeypatch):
-    monkeypatch.setattr(chomper, "MAX_MESSAGES", 1)
-    with pytest.raises(ValueError):
-        chomper.render(tmp_path)

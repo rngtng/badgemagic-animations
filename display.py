@@ -1,0 +1,45 @@
+"""What the badge can show and how its original firmware wants to be fed.
+
+A frame is the set of lit pixels as (column, row), counted from the top left of the badge lying flat.
+"""
+from pathlib import Path
+
+from PIL import Image
+
+WIDTH, HEIGHT = 44, 11
+# Limits of the original firmware: it steps 48 columns per animation frame although the display has 44,
+# plays 10 frames of a message before it goes on to the next one, and stores 8 messages.
+FRAME_PITCH = 48
+FRAMES_PER_MESSAGE = 10
+MAX_MESSAGES = 8
+MAX_FRAMES = FRAMES_PER_MESSAGE * MAX_MESSAGES
+
+
+def upright(frame, top):
+    """Turns a frame drawn for a badge worn upright, HEIGHT columns wide and WIDTH rows high, into one for the
+        badge lying flat. top names the end of the flat display that points up when it is worn: left or right.
+    """
+    if top == "left":
+        return {(y, HEIGHT - 1 - x) for x, y in frame}
+    if top == "right":
+        return {(WIDTH - 1 - y, x) for x, y in frame}
+    raise ValueError("top has to be left or right, not %r" % (top,))
+
+
+def write_strips(frames, directory):
+    """Writes one image per message, with its frames side by side, and returns the files in playing order."""
+    messages = [frames[i:i + FRAMES_PER_MESSAGE] for i in range(0, len(frames), FRAMES_PER_MESSAGE)]
+    if len(messages) > MAX_MESSAGES:
+        raise ValueError("%d frames do not fit into %d messages" % (len(frames), MAX_MESSAGES))
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for number, message in enumerate(messages, 1):
+        strip = Image.new("1", (len(message) * FRAME_PITCH, HEIGHT), 0)
+        for i, lit in enumerate(message):
+            for x, y in lit:
+                if 0 <= x < WIDTH and 0 <= y < HEIGHT:
+                    strip.putpixel((i * FRAME_PITCH + x, y), 1)
+        paths.append(directory / ("part-%d.png" % number))
+        strip.save(paths[-1])
+    return paths
