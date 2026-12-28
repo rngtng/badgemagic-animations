@@ -8,6 +8,7 @@ vars:
   SPEED: '{{.SPEED | default 7}}'
   # Percent. The badge knows 25, 50, 75 and 100.
   BRIGHTNESS: '{{.BRIGHTNESS | default 25}}'
+  PORT: '{{.PORT | default 8000}}'
   BUILD: build/{{.ANIMATION}}
   PARTS: '{{.BUILD}}/part-*.png'
   TOOL_DIR: .vendor/led-name-badge-ls32
@@ -57,7 +58,19 @@ tasks:
     cmds:
       - '{{.BADGE}} {{.PARTS}}'
 
+  web:
+    desc: Write the animations into the web app
+    cmds:
+      - uv run render.py web web/animations.json
+
+  serve:
+    desc: Serve the web app on http://localhost:{{.PORT}}
+    deps: [web]
+    cmds:
+      - uv run python -m http.server {{.PORT}} --directory web
+
   test:
     desc: Run the tests
     cmds:
       - uv run --with pillow --with pytest pytest -q
+      - node --test web/

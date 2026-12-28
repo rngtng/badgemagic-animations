@@ -2,9 +2,10 @@
 # requires-python = ">=3.10"
 # dependencies = ["pillow"]
 # ///
-"""Lists the animations, plays one in the terminal or renders it into the images sent to the badge."""
+"""Lists the animations, plays one in the terminal, or renders them for the upload tool or the web app."""
 import argparse
 import itertools
+import json
 import sys
 import time
 
@@ -23,7 +24,8 @@ import sand
 import scope
 import stack
 import terminal
-from display import HEIGHT, SPEED_FPS, WIDTH, upright, write_strips
+from display import (FRAME_PITCH, FRAMES_PER_MESSAGE, HEIGHT, MAX_MESSAGES, SPEED_FPS, WIDTH, upright,
+                     write_strips)
 
 ANIMATIONS = {
     module.__name__: module
@@ -68,6 +70,33 @@ def play(name, speed, loops=None, out=sys.stdout, sleep=time.sleep):
             sleep(1 / SPEED_FPS[speed - 1])
 
 
+def frame_hex(frame):
+    """The frame row by row, each row as the hex number of its pixels with the leftmost one first."""
+    digits = -(-WIDTH // 4)
+    return "".join(
+        "%0*x" % (digits, sum(1 << (4 * digits - 1 - x) for x in range(WIDTH) if (x, y) in frame))
+        for y in range(HEIGHT)
+    )
+
+
+def web_data():
+    """All the web app needs to know: the animations as the badge lying flat stores them, and its limits."""
+    return {
+        "display": {
+            "width": WIDTH,
+            "height": HEIGHT,
+            "framePitch": FRAME_PITCH,
+            "framesPerMessage": FRAMES_PER_MESSAGE,
+            "maxMessages": MAX_MESSAGES,
+            "speedFps": SPEED_FPS,
+        },
+        "animations": [
+            {"name": name, "upright": animation.PORTRAIT, "frames": [frame_hex(frame) for frame in flat_frames(name, "left")]}
+            for name, animation in sorted(ANIMATIONS.items())
+        ],
+    }
+
+
 def main(args=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -81,8 +110,13 @@ def main(args=None):
     strips.add_argument("directory")
     strips.add_argument("--top", choices=("left", "right"), default="left",
                         help="end of the display that points up, for animations made for a badge worn upright")
+    web = commands.add_parser("web", help="write the animations as the data file of the web app")
+    web.add_argument("file")
     options = parser.parse_args(args)
-    if options.command == "list":
+    if options.command == "web":
+        with open(options.file, "w") as file:
+            json.dump(web_data(), file, separators=(",", ":"))
+    elif options.command == "list":
         print(listing())
     elif options.command == "play":
         try:

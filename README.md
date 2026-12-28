@@ -20,7 +20,7 @@ Animations for the 44x11 LED name badge with its original firmware.
 | `sand` | upright | An hourglass runs through. |
 | `stack` | upright | Stack frames pile up until the stack overflows. |
 
-Needs [Task](https://taskfile.dev), [uv](https://docs.astral.sh/uv/) and git. The upload uses the
+Needs [Task](https://taskfile.dev), [uv](https://docs.astral.sh/uv/), git and, for the tests, Node. The upload uses the
 [FOSSASIA upload tool](https://github.com/fossasia/led-name-badge-ls32), which `task` fetches by itself.
 
 | Command | What it does |
@@ -30,6 +30,7 @@ Needs [Task](https://taskfile.dev), [uv](https://docs.astral.sh/uv/) and git. Th
 | `task play` | Play the animation in the terminal, no badge needed. Stop with Ctrl-C |
 | `task preview` | Print the frames as the upload tool reads them, no badge needed |
 | `task generate` | Only render the images in `build/` |
+| `task serve` | Serve the web app, which sends over Bluetooth |
 | `task test` | Run the tests |
 
 Unplug the badge to watch the animation, while plugged in it may only show that it is charging.
@@ -47,3 +48,13 @@ The badge holds one animation at a time. The original firmware plays only 10 fra
 animation is spread over several messages, which the badge plays one after another.
 
 A new animation is a module with a `frames()` function, listed in `render.py`.
+
+## Web app
+
+`web/` is a static page that previews the animations and sends one to the badge over Bluetooth, without
+the cable and the upload tool. `task serve` writes the animations into it and serves it on
+http://localhost:8000.
+
+It needs a browser with Web Bluetooth: Chrome on Android or on a computer. Safari and other browsers on
+an iPhone have none; the Bluefy browser does. Browsers only allow Bluetooth on pages served over HTTPS or
+from localhost, so a phone needs the page hosted somewhere with HTTPS.

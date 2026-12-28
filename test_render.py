@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from PIL import Image
 
@@ -74,3 +76,26 @@ def test_play_shows_every_frame_at_the_pace_of_the_badge():
 def test_play_rejects_an_unknown_speed():
     with pytest.raises(SystemExit):
         render.main(["play", "helix", "--speed", "9"])
+
+
+def test_frame_hex_puts_the_first_pixel_into_the_highest_bit_of_the_first_row():
+    row = -(-display.WIDTH // 4)
+    assert render.frame_hex(set()) == "0" * row * display.HEIGHT
+    assert render.frame_hex({(0, 0)}) == "8" + "0" * (row * display.HEIGHT - 1)
+    assert render.frame_hex({(display.WIDTH - 1, display.HEIGHT - 1)}).endswith("1")
+    assert render.frame_hex({(4, 1)})[row:row + 2] == "08"
+
+
+def test_frame_hex_leaves_out_pixels_beyond_the_display():
+    assert render.frame_hex({(-1, 0), (display.WIDTH, 0), (0, display.HEIGHT)}) == render.frame_hex(set())
+
+
+def test_web_file_holds_every_animation_as_the_flat_badge_stores_it(tmp_path):
+    path = tmp_path / "animations.json"
+    render.main(["web", str(path)])
+    data = json.loads(path.read_text())
+    assert data["display"]["width"] == display.WIDTH and data["display"]["framePitch"] == display.FRAME_PITCH
+    assert [animation["name"] for animation in data["animations"]] == sorted(render.ANIMATIONS)
+    for animation in data["animations"]:
+        assert animation["upright"] == render.ANIMATIONS[animation["name"]].PORTRAIT
+        assert animation["frames"] == [render.frame_hex(frame) for frame in render.flat_frames(animation["name"], "left")]
