@@ -1,0 +1,21 @@
+rocket.py
+  s_eadb44fb641a4e::t_9ee861a3372147 3,6,36-39,106,124-135,139-141,143-144
+test_rocket.py
+  s_eadb44fb641a4e::t_9ee861a3372147 6-7,124,158,163,175-181,184-196
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "89a2b105fb8d8b71684272eac12d617e4be78fa3",
+  "prompts": {},
+  "sessions": {
+    "s_eadb44fb641a4e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9b05c092-9656-4bb0-a2b2-be9b3e1946db",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tobias Bielohlawek <tobias.bielohlawek@vinted.com>"
+    }
+  }
+}
