@@ -1,0 +1,88 @@
+automaton.py
+  s_eadb44fb641a4e::t_6e23fa1c7769e7 1-38
+test_stack.py
+  s_eadb44fb641a4e::t_22a7b065162b1c 1-119,121-122,124-140
+  s_eadb44fb641a4e::t_ad574160bee039 120,123
+test_rocket.py
+  s_eadb44fb641a4e::t_ab81c024207393 1-134,138-171
+  s_eadb44fb641a4e::t_e5de00512f7c65 135-137
+test_loading.py
+  s_eadb44fb641a4e::t_2646943239b8fa 60-62
+  s_eadb44fb641a4e::t_b2be60afb802ad 1-59,63-142
+handshake.py
+  s_eadb44fb641a4e::t_38e2bcb8809f90 1-62,64-124
+  s_eadb44fb641a4e::t_aff629acf19ac8 63
+loading.py
+  s_eadb44fb641a4e::t_a972faa5ac5f62 1-92
+test_sand.py
+  s_eadb44fb641a4e::t_ce883094812f92 1-149
+test_helix.py
+  s_eadb44fb641a4e::t_41bf574e00bd96 1-53,56-88,100-103,105-113,115-126
+  s_eadb44fb641a4e::t_2a45fde819952b 90-93
+  s_eadb44fb641a4e::t_64f830596f3c3f 54-55,89,94-99,104,114
+test_automaton.py
+  s_eadb44fb641a4e::t_9a17f52b9d88fb 1-103
+sand.py
+  s_eadb44fb641a4e::t_d82dc19d76d8d5 1-10,12-14,22-26,28-40,43-45,47-53,64-78,80-88
+  s_eadb44fb641a4e::t_6b6020b4c73cd1 15,21,56-63
+  s_eadb44fb641a4e::t_9cf09ad70c0d4e 11,19-20,27,41-42,46,54-55
+  s_eadb44fb641a4e::t_0e27abed2ecdc1 16-18
+  s_eadb44fb641a4e::t_bc18a6429fa310 79
+terminal.py
+  s_eadb44fb641a4e::t_3c0253ef8a40a2 1-116
+rocket.py
+  s_eadb44fb641a4e::t_fffbe216738a0a 81-83,86-87
+  s_eadb44fb641a4e::t_c727c24cce7127 9,21,38-39,42,47,60,70-73,76-79,90-91,95
+  s_eadb44fb641a4e::t_df2288212ab941 20
+  s_eadb44fb641a4e::t_377ddec97b7e6c 1-8,10-19,22-37,40-41,43-46,48-59,61-69,74-75,80,84-85,88-89,92-94,96-97,106-109,111,113-116
+  s_eadb44fb641a4e::t_542752e016a6e6 98-105,110,112
+test_hexcount.py
+  s_eadb44fb641a4e::t_e5338bf2aabd57 1-149
+life.py
+  s_eadb44fb641a4e::t_6479e878e68bb2 1-53
+scope.py
+  s_eadb44fb641a4e::t_586aa9e98079ba 1-10,14-53,55-66
+  s_eadb44fb641a4e::t_6efe89daf18777 11-13,54
+test_scope.py
+  s_eadb44fb641a4e::t_9ee73c8a286a1c 1-88,91-123
+  s_eadb44fb641a4e::t_a4d25a6b0f5ac9 89-90
+  s_eadb44fb641a4e::t_cdd586dca589c0 124-126
+helix.py
+  s_eadb44fb641a4e::t_b2ade3367bc850 1-61
+  s_eadb44fb641a4e::t_cf138130172f3c 62-63
+hexcount.py
+  s_eadb44fb641a4e::t_8e1e1200fb4da5 8,34,37-42,56-57,62,69,83-84,86-89,93
+  s_eadb44fb641a4e::t_f1c6f20c4735a3 1-7,9-33,35-36,43-55,58-61,63-68,70-82,85,90-92
+test_life.py
+  s_eadb44fb641a4e::t_8f4c9880a2ec8e 1-104
+stack.py
+  s_eadb44fb641a4e::t_eac27286801af9 5,17-20,34-35,37-44,48-49
+  s_eadb44fb641a4e::t_75bdfd9fd4b38e 27-28,36,55,61-63,69,71,73,82-85,87-89,96,99-103
+  s_eadb44fb641a4e::t_71f5b9338e8b3a 1-4,6-16,21-26,29-33,45-47,50-54,56-60,64-68,70,72,74-81,86,90-92,97-98,104-108,110-111
+  s_eadb44fb641a4e::t_552eea77d13769 109,112
+  s_eadb44fb641a4e::t_7c285068b85cd9 93-95
+README.md
+  s_eadb44fb641a4e::t_f9d7ddf9a16617 5-19,38
+render.py
+  s_eadb44fb641a4e::t_2df4466bcfe774 8,10-14,16-20,23-27
+test_handshake.py
+  s_eadb44fb641a4e::t_d27f8f11a22ffd 1-192
+test_terminal.py
+  s_eadb44fb641a4e::t_4b426c364928b3 1-133
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dc92fe2bff822c5e5cceac963a0536a08616e351",
+  "prompts": {},
+  "sessions": {
+    "s_eadb44fb641a4e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9b05c092-9656-4bb0-a2b2-be9b3e1946db",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tobias Bielohlawek <tobias.bielohlawek@vinted.com>"
+    }
+  }
+}
