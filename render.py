@@ -10,6 +10,7 @@ import time
 
 import automaton
 import chomper
+import dog
 import fire
 import handshake
 import helix
@@ -26,8 +27,8 @@ from display import HEIGHT, SPEED_FPS, WIDTH, upright, write_strips
 
 ANIMATIONS = {
     module.__name__: module
-    for module in (automaton, chomper, fire, handshake, helix, hexcount, life, loading, rain, rocket, sand,
-                   scope, stack, terminal)
+    for module in (automaton, chomper, dog, fire, handshake, helix, hexcount, life, loading, rain, rocket,
+                   sand, scope, stack, terminal)
 }
 
 # Two characters per pixel, as a terminal cell is about twice as high as wide.
