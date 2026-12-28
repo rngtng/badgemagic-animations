@@ -31,11 +31,18 @@ def test_eaten_pixels_never_come_back():
     assert not previous
 
 
-def test_puff_comes_after_the_last_letter_and_stays_behind_the_chomper():
+def test_puffs_come_after_the_last_letter_and_stay_behind_the_chomper():
     puffs = [(left, food, puff) for left, _, food, puff in chomper.walk() if puff]
-    assert len(puffs) == len(chomper.PUFF) * chomper.PUFF_FRAMES_PER_STAGE
+    one_puff = len(chomper.PUFF) * chomper.PUFF_FRAMES_PER_STAGE
+    assert len(puffs) == (chomper.PUFF_COUNT - 1) * chomper.PUFF_INTERVAL + one_puff
     assert all(not food for _, food, _ in puffs)
     assert all(0 <= x < left for left, _, puff in puffs for x, _ in puff)
+
+
+def test_puffs_rise():
+    top = [min(y for _, y in chomper.puff_pixels(stage * chomper.PUFF_FRAMES_PER_STAGE, 20))
+           for stage in range(len(chomper.PUFF))]
+    assert top == sorted(top, reverse=True) and top[0] > top[-1]
 
 
 def test_puff_is_gone_after_its_last_stage():

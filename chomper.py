@@ -27,16 +27,16 @@ FONT = {
 LETTERS = (("A", 10), ("F", 19), ("D", 28))
 LETTER_TOP = 1
 
-# The puff the chomper lets go after the last letter, from a tight cloud to a few specks.
+# After the last letter the chomper lets a few puffs go. Each one stays small and rises while it thins out,
+# as anything that spreads out in all directions reads as an explosion. A stage is its top row and its picture.
 PUFF = (
-    [".......", ".......", ".....##", ".....##", "......."],
-    [".......", "...###.", "..#####", "...###.", "......."],
-    [".##.##.", "#..#..#", "#.....#", ".#...#.", "..###.."],
-    [".#...#.", "...#...", "#.....#", "...#...", ".#...#."],
-    ["#.....#", ".......", "...#...", ".......", "#.....#"],
+    (7, ["##", "##"]),
+    (5, [".#.", "#.#", ".#."]),
+    (3, ["#..", "..#"]),
 )
-PUFF_TOP = 4
 PUFF_FRAMES_PER_STAGE = 3
+PUFF_COUNT = 3
+PUFF_INTERVAL = 4
 
 
 def letter_pixels():
@@ -65,13 +65,13 @@ def chomper_pixels(left, jaw_slope):
 
 
 def puff_pixels(age, right):
-    """The puff a number of frames after it came out, with its right edge at the given column."""
+    """One puff a number of frames after it came out, with its right edge at the given column."""
     stage = age // PUFF_FRAMES_PER_STAGE
     if stage >= len(PUFF):
         return set()
-    rows = PUFF[stage]
+    top, rows = PUFF[stage]
     return {
-        (right - len(row) + 1 + x, PUFF_TOP + y)
+        (right - len(row) + 1 + x, top + y)
         for y, row in enumerate(rows)
         for x, cell in enumerate(row)
         if cell == "#"
@@ -86,14 +86,17 @@ def walk():
     padding = -(WIDTH + DIAMETER + 1) % FRAMES_PER_MESSAGE
     start = -DIAMETER - padding // 2
     food = letter_pixels()
-    puff_frame = puff_right = None
+    puffs = []
+    first_puff = None
     for i, left in enumerate(range(start, start + WIDTH + DIAMETER + 1 + padding)):
         body = chomper_pixels(left, BITE[i % len(BITE)])
         # Whatever the jaws touched is bitten off, and what passed the throat is swallowed.
         food = {(x, y) for x, y in food - body if x > left + RADIUS}
-        if not food and puff_frame is None:
-            puff_frame, puff_right = i, left - 1
-        puff = set() if puff_frame is None else puff_pixels(i - puff_frame, puff_right)
+        if not food and first_puff is None:
+            first_puff = i
+        if first_puff is not None and len(puffs) < PUFF_COUNT and (i - first_puff) % PUFF_INTERVAL == 0:
+            puffs.append((i, left - 1))
+        puff = set().union(*(puff_pixels(i - frame, right) for frame, right in puffs))
         yield left, body, food, puff
 
 

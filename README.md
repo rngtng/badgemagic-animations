@@ -1,6 +1,6 @@
 # Badge chomper
 
-Animation for the 44x11 LED name badge: a chomper eats the letters A, F and D and lets a little puff go.
+Animation for the 44x11 LED name badge: a chomper eats the letters A, F and D and lets a few little puffs go.
 
 Needs [Task](https://taskfile.dev), [uv](https://docs.astral.sh/uv/) and git. The upload uses the
 [FOSSASIA upload tool](https://github.com/fossasia/led-name-badge-ls32), which `task` fetches by itself.
