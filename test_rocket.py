@@ -8,7 +8,7 @@ BURNING = range(rocket.IGNITION, rocket.FRAMES - rocket.PAD_FRAMES)
 
 
 def top(number):
-    return rocket.PAD_TOP - rocket.climbed(number - rocket.LIFTOFF)
+    return rocket.PAD_TOP - rocket.risen(number - rocket.LIFTOFF)
 
 
 def craft(number):
@@ -64,7 +64,7 @@ def test_flame_burns_from_ignition_until_the_rocket_is_gone():
 def test_flame_stays_below_the_nozzle_and_above_the_ground():
     for number in BURNING:
         nozzle = top(number) + len(rocket.ROCKET) - rocket.LEGS - 1
-        ground = rocket.GROUND + rocket.climbed(number - rocket.LIFTOFF)
+        ground = rocket.GROUND + rocket.sunk(number - rocket.LIFTOFF)
         assert all(nozzle < y < ground for _, y in rocket.flame_pixels(number))
 
 
@@ -88,20 +88,36 @@ def test_flame_gets_longer_in_flight():
     assert max(map(length, FLIGHT)) == rocket.MAX_FLAME > max(map(length, range(rocket.IGNITION, rocket.LIFTOFF)))
 
 
-def test_speed_at_its_limits():
-    assert rocket.speed(-5) == rocket.speed(0) == 0
-    assert rocket.speed(1) == 1
-    assert rocket.speed(10 ** 6) == rocket.MAX_SPEED
+def test_speeds_at_their_limits():
+    assert rocket.rise_speed(-5) == rocket.rise_speed(0) == 0
+    assert rocket.sky_speed(-5) == rocket.sky_speed(0) == 0
+    assert rocket.rise_speed(1) == rocket.sky_speed(1) == 1
+    assert rocket.sky_speed(10 ** 6) == rocket.MAX_SKY_SPEED
+
+
+def test_rocket_creeps_while_the_sky_speeds_up():
+    cruise = range(1, rocket.CRUISE + 1)
+    assert all(rocket.rise_speed(time) <= 1 for time in cruise)
+    assert 2 * rocket.risen(rocket.CRUISE) == rocket.CRUISE
+    sky = [rocket.sky_speed(time) for time in cruise]
+    assert sky == sorted(sky) and sky[-1] > sky[0]
+    assert rocket.sunk(rocket.CRUISE) > 3 * rocket.risen(rocket.CRUISE)
+
+
+def test_rocket_stays_in_sight_for_most_of_the_flight():
+    whole = [number for number in FLIGHT if rocket.rocket_pixels(top(number)) <= rocket.frame(number)]
+    assert len(whole) > len(FLIGHT) * 2 // 3
 
 
 def test_rocket_stays_put_until_liftoff():
     assert all(top(number) == rocket.PAD_TOP for number in range(rocket.LIFTOFF + 1))
 
 
-def test_rocket_never_moves_down_and_climbs_faster_over_time():
+def test_rocket_never_moves_down_and_leaves_faster_than_it_cruised():
     steps = [top(number - 1) - top(number) for number in FLIGHT[1:]]
-    assert steps == sorted(steps)
-    assert 0 < steps[0] < steps[-1]
+    assert min(steps) >= 0
+    leaving = steps[rocket.CRUISE:]
+    assert leaving == sorted(leaving) and leaving[-1] > 1
 
 
 def test_every_frame_shows_the_rocket_where_it_has_climbed_to():
@@ -126,7 +142,7 @@ def test_stars_stand_still_as_single_dots_until_liftoff():
 
 def test_stars_streak_downwards_in_flight():
     for time in range(1, len(FLIGHT)):
-        moved = {(x, y + rocket.speed(time)) for x, y in rocket.star_pixels(time - 1)}
+        moved = {(x, y + rocket.sky_speed(time)) for x, y in rocket.star_pixels(time - 1)}
         assert moved <= rocket.star_pixels(time)
     fastest = rocket.star_pixels(len(FLIGHT) - 1)
     assert all((x, y - 1) in fastest or (x, y + 1) in fastest for x, y in fastest)

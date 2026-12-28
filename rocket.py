@@ -1,12 +1,13 @@
-"""A rocket launch for a badge worn upright: the rocket ignites on its pad, climbs faster and faster while
-stars streak past it, and leaves through the top. Then the pad is empty until the next one stands there.
+"""A rocket launch for a badge worn upright: the rocket ignites on its pad and creeps up the display while
+the stars streak past it faster and faster, so it stays in sight although it gains speed. In the end it
+leaves through the top, and the pad is empty until the next one stands there.
 """
 import random
 
 from display import HEIGHT as COLUMNS, WIDTH as ROWS
 
 PORTRAIT = True
-FRAMES = 50
+FRAMES = 80
 SEED = 40
 ROCKET = (
     ".....#.....",
@@ -29,26 +30,43 @@ LEGS = 2
 NOZZLE = (4, 5, 6)
 GROUND = ROWS - 1
 PAD_TOP = GROUND - len(ROCKET)
-IGNITION = 8
-LIFTOFF = 20
+IGNITION = 6
+LIFTOFF = 14
 # Frames the empty pad is shown for at the end, before the loop puts the next rocket on it.
-PAD_FRAMES = 8
-# Frames after which the rocket gains another row per frame.
-RAMP = 4
-# Faster than this, the rocket jumps instead of flying and the stars merge into lines.
-MAX_SPEED = 5
+PAD_FRAMES = 6
+# Frames after liftoff in which the rocket only creeps up the display, a row every other frame.
+CRUISE = 40
+# Frames after which the rocket gains another row per frame on its way out of the display.
+EXIT_RAMP = 4
+# Frames after which the sky gains another row per frame.
+SKY_RAMP = 10
+# Faster than this, the stars merge into lines.
+MAX_SKY_SPEED = 5
 MAX_FLAME = 7
 # Rows of sky per star.
 STAR_SPACING = 5
 
 
-def speed(time):
-    """Rows the rocket climbs in the frame that is the given number of frames after liftoff."""
-    return min(MAX_SPEED, max(0, -(-time // RAMP)))
+def rise_speed(time):
+    """Rows the rocket moves up the display in the frame that is the given number of frames after liftoff."""
+    if time <= 0:
+        return 0
+    if time <= CRUISE:
+        return time % 2
+    return 1 + (time - CRUISE - 1) // EXIT_RAMP
 
 
-def climbed(time):
-    return sum(speed(passed) for passed in range(1, time + 1))
+def risen(time):
+    return sum(rise_speed(passed) for passed in range(1, time + 1))
+
+
+def sky_speed(time):
+    """Rows the sky and the ground sink in that frame. Together with the rise it is the speed of the flight."""
+    return min(MAX_SKY_SPEED, max(0, -(-time // SKY_RAMP)))
+
+
+def sunk(time):
+    return sum(sky_speed(passed) for passed in range(1, time + 1))
 
 
 def rocket_pixels(top):
@@ -63,10 +81,10 @@ def flame_pixels(number):
         return set()
     time = number - LIFTOFF
     rng = random.Random(SEED + number)
-    longest = min(MAX_FLAME, LEGS + 2 * speed(time))
+    longest = min(MAX_FLAME, LEGS + 2 * sky_speed(time))
     middle = rng.randint(max(1, longest - 2), longest)
     lengths = (rng.randint(1, middle), middle, rng.randint(1, middle))
-    top = PAD_TOP - climbed(time) + len(ROCKET) - LEGS
+    top = PAD_TOP - risen(time) + len(ROCKET) - LEGS
     pixels = {(x, top + y) for x, length in zip(NOZZLE, lengths) for y in range(length)}
     if time <= 0:
         pixels |= {(x, GROUND - 1) for x in range(COLUMNS) if rng.random() < 0.5}
@@ -74,7 +92,7 @@ def flame_pixels(number):
 
 
 def ground_pixels(time):
-    return {(x, GROUND + climbed(time)) for x in range(COLUMNS)}
+    return {(x, GROUND + sunk(time)) for x in range(COLUMNS)}
 
 
 def stars():
@@ -82,17 +100,14 @@ def stars():
         to itself and leaves the top one free, or two of them could look like one that already streaks.
     """
     rng = random.Random(SEED)
-    sky = ROWS + climbed(FRAMES - PAD_FRAMES - LIFTOFF)
+    sky = ROWS + sunk(FRAMES - PAD_FRAMES - LIFTOFF)
     return [(rng.randrange(COLUMNS), band + rng.randrange(STAR_SPACING - 1))
             for band in range(STAR_SPACING, sky, STAR_SPACING)]
 
 
 def star_pixels(time):
-    """Stars sink as fast as the rocket climbs, as if the viewer followed it half way.
-        A star is drawn over all the rows it passed in this frame, so it streaks.
-    """
-    sunk = climbed(time)
-    return {(x, GROUND - height + sunk - y) for x, height in stars() for y in range(max(1, speed(time)))}
+    """A star is drawn over all the rows it passed in this frame, so it streaks."""
+    return {(x, GROUND - height + sunk(time) - y) for x, height in stars() for y in range(max(1, sky_speed(time)))}
 
 
 def scene(time, craft=frozenset()):
@@ -109,7 +124,7 @@ def frame(number):
     if number >= FRAMES - PAD_FRAMES:
         return scene(0)
     time = number - LIFTOFF
-    return scene(time, rocket_pixels(PAD_TOP - climbed(time)) | flame_pixels(number))
+    return scene(time, rocket_pixels(PAD_TOP - risen(time)) | flame_pixels(number))
 
 
 def frames():
