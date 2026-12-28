@@ -1,0 +1,47 @@
+version: '3'
+
+vars:
+  GIF: build/chomper.gif
+  TOOL_DIR: .vendor/led-name-badge-ls32
+  TOOL_REV: ce2ff5c370d4a9d8b1b6a8c0060eea2029484f2d
+  BADGE: uv run --with hidapi --with pillow {{.TOOL_DIR}}/badge
+
+tasks:
+  default:
+    desc: Render the animation and send it to the badge
+    cmds:
+      - task: upload
+
+  generate:
+    desc: Render the animation as a GIF
+    sources: [chomper.py]
+    generates: ['{{.GIF}}']
+    cmds:
+      - mkdir -p build
+      - uv run chomper.py {{.GIF}}
+
+  tool:
+    desc: Fetch the pinned FOSSASIA upload tool
+    status:
+      - test "$(git -C {{.TOOL_DIR}} rev-parse HEAD)" = "{{.TOOL_REV}}"
+    cmds:
+      - rm -rf {{.TOOL_DIR}}
+      - git clone -q https://github.com/fossasia/led-name-badge-ls32 {{.TOOL_DIR}}
+      - git -C {{.TOOL_DIR}} checkout -q {{.TOOL_REV}}
+
+  preview:
+    desc: Print the frames as the badge would show them, without a badge
+    deps: [generate, tool]
+    cmds:
+      - '{{.BADGE}} --preview {{.GIF}}'
+
+  upload:
+    desc: Send the animation to the badge connected over USB
+    deps: [generate, tool]
+    cmds:
+      - '{{.BADGE}} {{.GIF}}'
+
+  test:
+    desc: Run the tests
+    cmds:
+      - uv run --with pillow --with pytest pytest -q
