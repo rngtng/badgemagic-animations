@@ -5,11 +5,26 @@
 """Renders an animation into the images that are sent to the badge."""
 import argparse
 
+import automaton
 import chomper
+import handshake
+import helix
+import hexcount
+import life
+import loading
 import rain
+import rocket
+import sand
+import scope
+import stack
+import terminal
 from display import upright, write_strips
 
-ANIMATIONS = {"chomper": chomper, "rain": rain}
+ANIMATIONS = {
+    module.__name__: module
+    for module in (automaton, chomper, handshake, helix, hexcount, life, loading, rain, rocket, sand, scope,
+                   stack, terminal)
+}
 
 
 def flat_frames(name, top):
