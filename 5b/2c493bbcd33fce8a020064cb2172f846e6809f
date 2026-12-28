@@ -1,0 +1,38 @@
+web/badge.test.js
+  s_eadb44fb641a4e::t_1dd2fd927fbd0b 60
+  s_eadb44fb641a4e::t_14af788c82e402 1-59,61-132
+test_render.py
+  s_eadb44fb641a4e::t_14af788c82e402 1-2,79-101
+web/badge.js
+  s_eadb44fb641a4e::t_14af788c82e402 1-124
+.gitignore
+  s_eadb44fb641a4e::t_2cd4e3b20c0092 2
+web/index.html
+  s_eadb44fb641a4e::t_2cd4e3b20c0092 1-75
+web/package.json
+  s_eadb44fb641a4e::t_14af788c82e402 1
+web/app.js
+  s_eadb44fb641a4e::t_2cd4e3b20c0092 1-172
+render.py
+  s_eadb44fb641a4e::t_14af788c82e402 5,8,27-28,73-99,113-114,116-119
+Taskfile.yaml
+  s_eadb44fb641a4e::t_2cd4e3b20c0092 11,61-71,76
+README.md
+  s_eadb44fb641a4e::t_9f3579743f5623 23,33,51-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5b2c493bbcd33fce8a020064cb2172f846e6809f",
+  "prompts": {},
+  "sessions": {
+    "s_eadb44fb641a4e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9b05c092-9656-4bb0-a2b2-be9b3e1946db",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tobias Bielohlawek <tobias.bielohlawek@vinted.com>"
+    }
+  }
+}
