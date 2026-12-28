@@ -1,0 +1,24 @@
+chomper.py
+  s_eadb44fb641a4e::t_65fb0334e0f6d3 30-31,33-35,38-39,68,72,74,89-90,95-99
+README.md
+  s_eadb44fb641a4e::t_65fb0334e0f6d3 3
+test_chomper.py
+  s_eadb44fb641a4e::t_65fb0334e0f6d3 34,36-37,42-45
+  s_eadb44fb641a4e::t_1d4b72a3d70c1c 46-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "76d765da7a4514e1914f0d1df27b4ca6fc054e2a",
+  "prompts": {},
+  "sessions": {
+    "s_eadb44fb641a4e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9b05c092-9656-4bb0-a2b2-be9b3e1946db",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tobias Bielohlawek <tobias.bielohlawek@vinted.com>"
+    }
+  }
+}
