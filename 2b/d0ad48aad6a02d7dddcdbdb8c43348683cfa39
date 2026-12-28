@@ -1,0 +1,27 @@
+fire.py
+  s_eadb44fb641a4e::t_ef01e646229fe0 1-8,18,22,24-32,36-39,42-43,46-52,54-65,67-69,71-81,84-86,90-93,95-99
+  s_eadb44fb641a4e::t_d63534219565bd 10-11,66,88,94
+  s_eadb44fb641a4e::t_77c9d095d85607 9,12-17,19-21,23,33-35,40-41,44-45,53,70,82-83,87,89
+test_fire.py
+  s_eadb44fb641a4e::t_c9fa0441c70cb7 1-120
+README.md
+  s_eadb44fb641a4e::t_c0a11edee891e7 15
+render.py
+  s_eadb44fb641a4e::t_5ec505a12c7fd0 10,26-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2bd0ad48aad6a02d7dddcdbdb8c43348683cfa39",
+  "prompts": {},
+  "sessions": {
+    "s_eadb44fb641a4e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9b05c092-9656-4bb0-a2b2-be9b3e1946db",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tobias Bielohlawek <tobias.bielohlawek@vinted.com>"
+    }
+  }
+}
