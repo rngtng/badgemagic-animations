@@ -1,0 +1,52 @@
+// What the page decides without touching the document: its settings, the pace of the preview, and what to say
+// when Bluetooth is missing.
+
+export const SPEEDS = 8;
+export const DEFAULTS = { animation: null, speed: 7, brightness: 25, top: "left" };
+// For a badge worn upright: the end of the display that points up.
+export const TOPS = ["left", "right"];
+// How strongly a lit LED covers the dark one in the preview. The eye sees a quarter of the light as more than
+// a quarter as bright, so the steps are closer together than the percentages.
+export const GLOW = { 25: 0.4, 50: 0.6, 75: 0.8, 100: 1 };
+export const BRIGHTNESSES = Object.keys(GLOW).map(Number);
+
+const VALID = {
+  animation: (value) => typeof value === "string",
+  speed: (value) => Number.isInteger(value) && value >= 1 && value <= SPEEDS,
+  brightness: (value) => BRIGHTNESSES.includes(value),
+  top: (value) => TOPS.includes(value),
+};
+
+// The settings from their stored text. Whatever is missing or cannot be used falls back to its default.
+export function readSettings(text) {
+  let stored;
+  try {
+    stored = JSON.parse(text) ?? {};
+  } catch {
+    stored = {};
+  }
+  return Object.fromEntries(
+    Object.entries(DEFAULTS).map(([key, fallback]) => [key, VALID[key](stored[key]) ? stored[key] : fallback]),
+  );
+}
+
+// Counts the frames played, so that a new speed goes on from the frame shown instead of jumping.
+export class Player {
+  #played = 0;
+  #last;
+
+  // The number of the frame to show at a time in milliseconds.
+  advance(time, fps) {
+    this.#played += ((time - (this.#last ?? time)) / 1000) * fps;
+    this.#last = time;
+    return Math.floor(this.#played);
+  }
+}
+
+// Why nothing can be sent, or null if it can. Browsers hide Bluetooth from pages that did not come over HTTPS,
+// so there another browser would not help.
+export function bluetoothProblem(bluetooth, secure) {
+  if (bluetooth) return null;
+  if (!secure) return "Browsers only allow Bluetooth over HTTPS. Open this page with https:// at the start of its address.";
+  return "This browser cannot use Bluetooth. Use Chrome on Android or a computer, or the Bluefy browser on an iPhone.";
+}

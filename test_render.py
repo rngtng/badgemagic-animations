@@ -41,16 +41,27 @@ def test_list_names_every_animation_with_how_it_is_worn(capsys):
 
 def test_as_text_draws_the_frame_the_way_the_badge_is_worn():
     flat = render.as_text({(0, 0), (display.WIDTH - 1, display.HEIGHT - 1)}, portrait=False).splitlines()
-    assert len(flat) == display.HEIGHT
-    assert flat[0] == render.LIT + render.DARK * (display.WIDTH - 1)
-    assert flat[-1] == render.DARK * (display.WIDTH - 1) + render.LIT
-    upright = render.as_text({(0, 0)}, portrait=True).splitlines()
-    assert len(upright) == display.WIDTH
-    assert upright[0] == render.LIT + render.DARK * (display.HEIGHT - 1)
+    assert len(flat) == (display.HEIGHT + 1) // 2
+    assert flat[0] == "│▀" + " " * (display.WIDTH - 1) + "│"
+    assert flat[-1] == "│" + " " * (display.WIDTH - 1) + "▀│"
+    upright = render.as_text({(0, 1)}, portrait=True).splitlines()
+    assert len(upright) == display.WIDTH // 2
+    assert upright[0] == "│▄" + " " * (display.HEIGHT - 1) + "│"
 
 
-def test_as_text_of_an_empty_frame_is_all_dark():
-    assert set(render.as_text(set(), portrait=False)) == set(render.DARK) | {"\n"}
+def test_as_text_shows_two_rows_in_a_line():
+    text = render.as_text({(0, 0), (1, 1), (2, 0), (2, 1)}, portrait=False)
+    assert text.splitlines()[0].startswith("│▀▄█ ")
+
+
+def test_as_text_leaves_out_what_is_below_the_display():
+    assert render.as_text({(0, display.HEIGHT)}, portrait=False) == render.as_text(set(), portrait=False)
+
+
+@pytest.mark.parametrize("portrait", (False, True))
+def test_as_text_fits_a_common_terminal(portrait):
+    lines = render.as_text(set(), portrait).splitlines()
+    assert len(lines) < 24 and all(len(line) <= 80 for line in lines)
 
 
 class Screen:

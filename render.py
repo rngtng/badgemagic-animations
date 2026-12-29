@@ -33,8 +33,10 @@ ANIMATIONS = {
                    sand, scope, stack, terminal)
 }
 
-# Two characters per pixel, as a terminal cell is about twice as high as wide.
-LIT, DARK = "██", " ·"
+# A terminal cell is about twice as high as wide, so it shows two pixels, one above the other. That way the
+# upright animations fit a terminal of 24 lines. The index says whether the upper and the lower one are lit.
+CELLS = ((" ", "▄"), ("▀", "█"))
+EDGE = "│"
 CLEAR, HOME = "\x1b[2J", "\x1b[H"
 
 
@@ -53,9 +55,12 @@ def listing():
 
 
 def as_text(frame, portrait):
-    """The frame as lines of text, the way the badge is worn."""
+    """The frame as lines of text, the way the badge is worn, between the left and right edge of the display."""
     columns, rows = (HEIGHT, WIDTH) if portrait else (WIDTH, HEIGHT)
-    return "\n".join("".join(LIT if (x, y) in frame else DARK for x in range(columns)) for y in range(rows))
+    return "\n".join(
+        EDGE + "".join(CELLS[(x, y) in frame][y + 1 < rows and (x, y + 1) in frame] for x in range(columns)) + EDGE
+        for y in range(0, rows, 2)
+    )
 
 
 def play(name, speed, loops=None, out=sys.stdout, sleep=time.sleep):

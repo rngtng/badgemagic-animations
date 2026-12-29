@@ -37,7 +37,7 @@ rather than code, and ask only if the idea itself is unclear.
 6. Write `test_<name>.py`: frames stay on the display, fill whole messages, are the same on every run, and
    what makes this animation work, for example that the loop closes. `test_loading.py` shows the style.
 7. Run the tests: `task test`, or without Task
-   `uv run --with pillow --with pytest pytest -q && node --test web/badge.test.js`.
+   `uv run --with pillow --with pytest pytest -q && node --test web/*.test.js`.
 8. Show the person the GIF and describe the animation in a sentence or two. Change it until they are happy.
 9. Once they are, commit, push and open a pull request to `main` with what is seen, how the badge is worn and
    the number of frames. Without write access, push to their fork. Merging publishes it in the web app; leave

@@ -1,13 +1,8 @@
 import { decodeFrame, errorText, payload, send, turned } from "./badge.js";
+import { BRIGHTNESSES, GLOW, Player, TOPS, bluetoothProblem, readSettings } from "./preview.js";
 
-const BRIGHTNESSES = [25, 50, 75, 100];
-// For a badge worn upright: the end of the display that points up.
-const TOPS = ["left", "right"];
 const LED_ON = "#ff4d2e";
 const LED_OFF = "#2b1612";
-// How strongly a lit LED covers the dark one in the preview. The eye sees a quarter of the light as more than
-// a quarter as bright, so the steps are closer together than the percentages.
-const GLOW = { 25: 0.4, 50: 0.6, 75: 0.8, 100: 1 };
 const SETTINGS_KEY = "badge-settings";
 
 const elements = Object.fromEntries(
@@ -19,13 +14,14 @@ const elements = Object.fromEntries(
 
 let display;
 let animations = [];
-const settings = { animation: null, speed: 7, brightness: 25, top: "left", ...storedSettings() };
+const settings = storedSettings();
 
 function storedSettings() {
   try {
-    return JSON.parse(localStorage.getItem(SETTINGS_KEY)) ?? {};
+    return readSettings(localStorage.getItem(SETTINGS_KEY));
   } catch {
-    return {};
+    // Without access to the storage the page starts with the defaults.
+    return readSettings(null);
   }
 }
 
@@ -71,18 +67,20 @@ function fps() {
   return display.speedFps[settings.speed - 1];
 }
 
-// Frames played so far. Counted up, so that a new speed goes on from the frame shown instead of jumping.
-let played = 0;
-let lastTime;
+const player = new Player();
+// The number of the frame on the page, or null if it has to be drawn anew.
+let shown = null;
 
 function animate(time) {
-  played += ((time - (lastTime ?? time)) / 1000) * fps();
-  lastTime = time;
-  const position = Math.floor(played);
-  const current = selected();
-  draw(elements.preview, current.frames[position % current.frames.length], current.upright, current.upright ? 10 : 16, GLOW[settings.brightness]);
-  for (const animation of animations) {
-    draw(animation.thumbnail, animation.frames[position % animation.frames.length], animation.upright, 6);
+  const position = player.advance(time, fps());
+  // The screen refreshes far more often than the frame changes, and drawing all animations costs battery.
+  if (position !== shown) {
+    shown = position;
+    const current = selected();
+    draw(elements.preview, current.frames[position % current.frames.length], current.upright, current.upright ? 10 : 16, GLOW[settings.brightness]);
+    for (const animation of animations) {
+      draw(animation.thumbnail, animation.frames[position % animation.frames.length], animation.upright, 6);
+    }
   }
   requestAnimationFrame(animate);
 }
@@ -116,6 +114,7 @@ function update() {
   for (const animation of animations) {
     animation.card.setAttribute("aria-pressed", animation === selected());
   }
+  shown = null;
   storeSettings();
 }
 
@@ -175,11 +174,9 @@ async function start() {
     update();
   });
   elements.send.addEventListener("click", upload);
-  if (navigator.bluetooth) {
-    elements.send.disabled = false;
-  } else {
-    status("This browser cannot use Bluetooth. Use Chrome on Android or a computer, or the Bluefy browser on an iPhone.", true);
-  }
+  const problem = bluetoothProblem(navigator.bluetooth, isSecureContext);
+  elements.send.disabled = problem !== null;
+  status(problem ?? "", problem !== null);
   update();
   requestAnimationFrame(animate);
 }
