@@ -1,5 +1,6 @@
 build/
 web/animations.json
+web/version.txt
 .vendor/
 __pycache__/
 .pytest_cache/

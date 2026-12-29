@@ -30,6 +30,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - uses: go-task/setup-task@v2
       - run: task web
+      - run: task stamp VERSION=${{ github.sha }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web
