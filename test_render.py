@@ -108,5 +108,6 @@ def test_web_file_holds_every_animation_as_the_flat_badge_stores_it(tmp_path):
     assert data["display"]["width"] == display.WIDTH and data["display"]["framePitch"] == display.FRAME_PITCH
     assert [animation["name"] for animation in data["animations"]] == sorted(render.ANIMATIONS)
     for animation in data["animations"]:
+        assert animation["description"] and "\n" not in animation["description"]
         assert animation["upright"] == render.ANIMATIONS[animation["name"]].PORTRAIT
         assert animation["frames"] == [render.frame_hex(frame) for frame in render.flat_frames(animation["name"], "left")]

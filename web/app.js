@@ -1,19 +1,28 @@
 import { decodeFrame, errorText, payload, send, turned } from "./badge.js";
-import { BRIGHTNESSES, GLOW, Player, TOPS, bluetoothProblem, readSettings } from "./preview.js";
+import { BRIGHTNESSES, GLOW, Player, TOPS, address, animationAt, bluetoothProblem, readSettings } from "./preview.js";
 
 const LED_ON = "#ff4d2e";
 const LED_OFF = "#2b1612";
 const SETTINGS_KEY = "badge-settings";
+const TITLE = document.title;
 
 const elements = Object.fromEntries(
-  ["preview", "speed", "speed-step", "brightness", "top", "top-row", "send", "progress", "status", "animations"].map((id) => [
-    id,
-    document.getElementById(id),
-  ]),
+  [
+    "overview", "flat", "upright", "problem",
+    "detail", "back", "name", "facts", "description", "preview",
+    "speed", "speed-step", "brightness", "top", "top-row", "send", "progress", "status",
+  ].map((id) => [id, document.getElementById(id)]),
 );
 
 let display;
 let animations = [];
+// The animation whose details are on the page, or null while the overview is.
+let current = null;
+let sending = false;
+// Where the overview was left, to return to the same place.
+let overviewScroll = 0;
+// Whether the overview is the page before the details, so that going back leads there.
+let overviewShown = false;
 const settings = storedSettings();
 
 function storedSettings() {
@@ -31,10 +40,6 @@ function storeSettings() {
   } catch {
     // Without storage the settings just last until the page is closed.
   }
-}
-
-function selected() {
-  return animations.find((animation) => animation.name === settings.animation) ?? animations[0];
 }
 
 // Draws a frame the way the badge is worn: upright animations stand on their short side.
@@ -76,10 +81,12 @@ function animate(time) {
   // The screen refreshes far more often than the frame changes, and drawing all animations costs battery.
   if (position !== shown) {
     shown = position;
-    const current = selected();
-    draw(elements.preview, current.frames[position % current.frames.length], current.upright, current.upright ? 10 : 16, GLOW[settings.brightness]);
-    for (const animation of animations) {
-      draw(animation.thumbnail, animation.frames[position % animation.frames.length], animation.upright, 6);
+    if (current) {
+      draw(elements.preview, current.frames[position % current.frames.length], current.upright, 16, GLOW[settings.brightness]);
+    } else {
+      for (const animation of animations) {
+        draw(animation.thumbnail, animation.frames[position % animation.frames.length], animation.upright, 8);
+      }
     }
   }
   requestAnimationFrame(animate);
@@ -109,13 +116,33 @@ const updates = [
 function update() {
   elements.speed.value = settings.speed;
   elements["speed-step"].textContent = `${settings.speed} of ${elements.speed.max}`;
-  elements["top-row"].hidden = !selected().upright;
   updates.forEach((refresh) => refresh());
-  for (const animation of animations) {
-    animation.card.setAttribute("aria-pressed", animation === selected());
-  }
   shown = null;
   storeSettings();
+}
+
+// Shows the overview or the details, whichever the address asks for.
+function route() {
+  const previous = current;
+  if (!previous) overviewScroll = scrollY;
+  current = animationAt(location.hash, animations);
+  shown = null;
+  elements.overview.hidden = current !== null;
+  elements.detail.hidden = current === null;
+  document.title = current ? `${current.name} - ${TITLE}` : TITLE;
+  if (current) {
+    elements.name.textContent = current.name;
+    elements.facts.textContent = `Badge worn ${current.upright ? "upright" : "flat"}, ${current.frames.length} frames`;
+    elements.description.textContent = current.description;
+    elements["top-row"].hidden = !current.upright;
+    if (!sending) status("");
+    scrollTo(0, 0);
+    elements.name.focus({ preventScroll: true });
+  } else {
+    overviewShown = true;
+    scrollTo(0, overviewScroll);
+    previous?.card.focus({ preventScroll: true });
+  }
 }
 
 function status(text, bad = false) {
@@ -124,8 +151,10 @@ function status(text, bad = false) {
 }
 
 async function upload() {
-  const current = selected();
-  const frames = current.upright && settings.top === "right" ? current.frames.map(turned) : current.frames;
+  // The page may move on to another animation while this one is sent.
+  const animation = current;
+  const frames = animation.upright && settings.top === "right" ? animation.frames.map(turned) : animation.frames;
+  sending = true;
   elements.send.disabled = true;
   elements.progress.hidden = false;
   elements.progress.value = 0;
@@ -134,14 +163,15 @@ async function upload() {
     const bytes = payload(frames, display, { speed: settings.speed, brightness: settings.brightness });
     await send(bytes, navigator.bluetooth, (share) => {
       elements.progress.value = share;
-      status(`Sending ${current.name} ... ${Math.round(share * 100)} %`);
+      status(`Sending ${animation.name} ... ${Math.round(share * 100)} %`);
     });
-    status(`${current.name} is on the badge.`);
+    status(`${animation.name} is on the badge.`);
   } catch (error) {
     // Closing the list of devices is no failure worth a red line.
     const cancelled = error?.name === "NotFoundError";
     status(cancelled ? "Nothing sent." : `That did not work: ${errorText(error)}`, !cancelled);
   } finally {
+    sending = false;
     elements.send.disabled = false;
     elements.progress.hidden = true;
   }
@@ -151,21 +181,14 @@ async function start() {
   const data = await (await fetch("animations.json")).json();
   display = data.display;
   animations = data.animations.map((animation) => {
-    const card = document.createElement("button");
-    card.type = "button";
+    const card = document.createElement("a");
     card.className = "card";
+    card.href = address(animation.name);
     const thumbnail = document.createElement("canvas");
     const name = document.createElement("span");
     name.textContent = animation.name;
-    const worn = document.createElement("small");
-    worn.textContent = `${animation.upright ? "upright" : "flat"}, ${animation.frames.length} frames`;
-    card.append(thumbnail, name, worn);
-    card.addEventListener("click", () => {
-      settings.animation = animation.name;
-      update();
-      scrollTo({ top: 0, behavior: "smooth" });
-    });
-    elements.animations.append(card);
+    card.append(thumbnail, name);
+    elements[animation.upright ? "upright" : "flat"].append(card);
     return { ...animation, frames: animation.frames.map((hex) => decodeFrame(hex, display)), card, thumbnail };
   });
 
@@ -176,9 +199,21 @@ async function start() {
   elements.send.addEventListener("click", upload);
   const problem = bluetoothProblem(navigator.bluetooth, isSecureContext);
   elements.send.disabled = problem !== null;
-  status(problem ?? "", problem !== null);
+  elements.problem.textContent = problem ?? "";
+  elements.problem.hidden = problem === null;
+  elements.back.addEventListener("click", (event) => {
+    if (!overviewShown) return;
+    event.preventDefault();
+    history.back();
+  });
+  history.scrollRestoration = "manual";
+  addEventListener("hashchange", route);
   update();
+  route();
   requestAnimationFrame(animate);
 }
 
-start().catch((error) => status(`Could not load the animations: ${error.message}`, true));
+start().catch((error) => {
+  elements.problem.textContent = `Could not load the animations: ${error.message}`;
+  elements.problem.hidden = false;
+});

@@ -34,11 +34,13 @@
   h1 { font-size: 1.3rem; margin: 4px 0 2px; }
   p { margin: 0 0 12px; color: var(--dim); }
   canvas { display: block; background: #000; border-radius: 6px; }
-  .stage {
-    position: sticky; top: 0; z-index: 1; background: var(--ground);
-    padding: 10px 0 12px; border-bottom: 1px solid var(--line);
-  }
-  #preview { width: 100%; height: auto; max-height: 46vh; object-fit: contain; }
+  h2 { font-size: 1rem; margin: 24px 0 10px; }
+  #problem { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; color: #ff8f7a; }
+  #back { display: inline-block; margin-left: -8px; padding: 10px 8px; color: var(--text); text-decoration: none; }
+  #name { outline: none; }
+  #name, .card span { text-transform: capitalize; }
+  #description { color: var(--text); }
+  #preview { max-width: 100%; max-height: 42vh; margin: 14px auto; }
   .controls { display: grid; gap: 12px; margin: 14px 0; }
   .row { display: flex; align-items: center; gap: 12px; }
   .row > span:first-child { flex: 0 0 5.5rem; color: var(--dim); }
@@ -48,30 +50,49 @@
   .choice button { flex: 1; border: 0; border-radius: 0; background: none; color: var(--dim); padding: 9px 4px; }
   .choice button[aria-pressed=true] { background: var(--line); color: var(--text); }
   button { font: inherit; color: inherit; cursor: pointer; }
+  .send { position: sticky; bottom: 0; padding: 10px 0 max(10px, env(safe-area-inset-bottom)); background: var(--ground); }
   #send {
     width: 100%; padding: 14px; border: 0; border-radius: 10px; background: var(--accent);
     color: #fff; font-weight: 600; font-size: 1.05rem;
   }
   #send:disabled { opacity: .45; cursor: default; }
-  #status { min-height: 1.5em; margin: 10px 0 0; color: var(--text); }
+  #status { margin: 10px 0 0; color: var(--text); }
+  #status:empty { display: none; }
   #status.bad { color: #ff8f7a; }
   progress { width: 100%; height: 6px; margin-top: 8px; accent-color: var(--accent); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
+  .grid { display: grid; gap: 10px; }
+  #flat { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  #upright { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
   .card {
-    display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px;
-    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; min-width: 0;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    color: inherit; text-decoration: none; font-size: .9rem;
   }
-  .card[aria-pressed=true] { border-color: var(--accent); }
-  .card canvas { max-width: 100%; height: 66px; width: auto; }
-  .card small { color: var(--dim); }
+  .card:hover { border-color: var(--dim); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card canvas { max-width: 100%; }
+  #upright canvas { width: 44px; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<h1>Badge animations</h1>
-<p>Pick an animation and send it to the LED badge over Bluetooth.</p>
+<p id="problem" role="alert" hidden></p>
 
-<div class="stage"><canvas id="preview"></canvas></div>
+<main id="overview">
+  <h1>Badge animations</h1>
+  <p>Tap an animation to see it large and send it to your LED badge.</p>
+  <h2>Badge worn flat</h2>
+  <div class="grid" id="flat"></div>
+  <h2>Badge worn upright</h2>
+  <div class="grid" id="upright"></div>
+</main>
+
+<main id="detail" hidden>
+<a id="back" href="#/">&larr; All animations</a>
+<h1 id="name" tabindex="-1"></h1>
+<p id="facts"></p>
+<canvas id="preview"></canvas>
+<p id="description"></p>
 
 <div class="controls">
   <label class="row"><span>Speed</span><input id="speed" type="range" min="1" max="8" value="7"><output id="speed-step"></output></label>
@@ -79,11 +100,13 @@
   <div class="row" id="top-row"><span>Top end</span><div class="choice" id="top"></div></div>
 </div>
 
+<div class="send">
 <button id="send" disabled>Send to badge</button>
 <progress id="progress" max="1" value="0" hidden></progress>
 <p id="status" role="status"></p>
+</div>
 
-<div class="grid" id="animations"></div>
+</main>
 
 <script type="module" src="app.js"></script>
 </body>
