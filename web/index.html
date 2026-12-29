@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Badge animations</title>
+<script>
+  // Bluefy keeps showing an old copy of this page. Ask past the cache which version is live, and move to
+  // an address the cache does not know. "task stamp" fills in the version when the site is deployed.
+  const VERSION = "dev";
+  if (VERSION !== "dev") {
+    fetch("version.txt", { cache: "no-store" }).then(async (response) => {
+      const live = response.ok ? (await response.text()).trim() : VERSION;
+      const url = new URL(location.href);
+      // Already asked for the live version: do not reload forever if the server still sends the old one.
+      if (live === VERSION || url.searchParams.get("v") === live) return;
+      url.searchParams.set("v", live);
+      location.replace(url);
+    }).catch(() => {});
+  }
+</script>
 <style>
   :root {
     --ground: #0d0f12; --panel: #171a1f; --line: #2a2f37; --text: #e8eaed; --dim: #8b93a0;

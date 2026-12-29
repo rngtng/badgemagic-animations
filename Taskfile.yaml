@@ -63,6 +63,15 @@ tasks:
     cmds:
       - uv run render.py web web/animations.json
 
+  stamp:
+    desc: Give the files of the web app addresses of their own per VERSION, so browsers do not show old ones. Changes the sources, meant for the deployment.
+    dir: web
+    requires:
+      vars: [VERSION]
+    cmds:
+      - echo "{{.VERSION}}" > version.txt
+      - perl -pi -e 's/VERSION = "dev"/VERSION = "{{.VERSION}}"/; s/"((?:\.\/)?(?:app\.js|badge\.js|preview\.js|animations\.json))"/"$1?v={{.VERSION}}"/g' index.html app.js
+
   serve:
     desc: Serve the web app on http://localhost:{{.PORT}}
     deps: [web]
