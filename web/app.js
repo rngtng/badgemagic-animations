@@ -5,6 +5,9 @@ const BRIGHTNESSES = [25, 50, 75, 100];
 const TOPS = ["left", "right"];
 const LED_ON = "#ff4d2e";
 const LED_OFF = "#2b1612";
+// How strongly a lit LED covers the dark one in the preview. The eye sees a quarter of the light as more than
+// a quarter as bright, so the steps are closer together than the percentages.
+const GLOW = { 25: 0.4, 50: 0.6, 75: 0.8, 100: 1 };
 const SETTINGS_KEY = "badge-settings";
 
 const elements = Object.fromEntries(
@@ -39,7 +42,7 @@ function selected() {
 }
 
 // Draws a frame the way the badge is worn: upright animations stand on their short side.
-function draw(canvas, frame, upright, dot) {
+function draw(canvas, frame, upright, dot, glow = 1) {
   const [columns, rows] = upright ? [display.height, display.width] : [display.width, display.height];
   if (canvas.width !== columns * dot || canvas.height !== rows * dot) {
     canvas.width = columns * dot;
@@ -50,10 +53,16 @@ function draw(canvas, frame, upright, dot) {
   for (let y = 0; y < display.height; y++) {
     for (let x = 0; x < display.width; x++) {
       const [column, row] = upright ? [display.height - 1 - y, x] : [x, y];
-      context.fillStyle = frame[y * display.width + x] ? LED_ON : LED_OFF;
       context.beginPath();
       context.arc((column + 0.5) * dot, (row + 0.5) * dot, dot * 0.38, 0, 2 * Math.PI);
+      context.fillStyle = LED_OFF;
       context.fill();
+      if (frame[y * display.width + x]) {
+        context.globalAlpha = glow;
+        context.fillStyle = LED_ON;
+        context.fill();
+        context.globalAlpha = 1;
+      }
     }
   }
 }
@@ -62,10 +71,16 @@ function fps() {
   return display.speedFps[settings.speed - 1];
 }
 
+// Frames played so far. Counted up, so that a new speed goes on from the frame shown instead of jumping.
+let played = 0;
+let lastTime;
+
 function animate(time) {
-  const position = Math.floor((time / 1000) * fps());
+  played += ((time - (lastTime ?? time)) / 1000) * fps();
+  lastTime = time;
+  const position = Math.floor(played);
   const current = selected();
-  draw(elements.preview, current.frames[position % current.frames.length], current.upright, current.upright ? 10 : 16);
+  draw(elements.preview, current.frames[position % current.frames.length], current.upright, current.upright ? 10 : 16, GLOW[settings.brightness]);
   for (const animation of animations) {
     draw(animation.thumbnail, animation.frames[position % animation.frames.length], animation.upright, 6);
   }
