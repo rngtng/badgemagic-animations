@@ -97,7 +97,12 @@ def web_data():
             "speedFps": SPEED_FPS,
         },
         "animations": [
-            {"name": name, "upright": animation.PORTRAIT, "frames": [frame_hex(frame) for frame in flat_frames(name, "left")]}
+            {
+                "name": name,
+                "description": " ".join(animation.__doc__.split()),
+                "upright": animation.PORTRAIT,
+                "frames": [frame_hex(frame) for frame in flat_frames(name, "left")],
+            }
             for name, animation in sorted(ANIMATIONS.items())
         ],
     }

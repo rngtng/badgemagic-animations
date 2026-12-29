@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { payload } from "./badge.js";
-import { BRIGHTNESSES, DEFAULTS, GLOW, Player, SPEEDS, bluetoothProblem, readSettings } from "./preview.js";
+import { BRIGHTNESSES, DEFAULTS, GLOW, Player, SPEEDS, address, animationAt, bluetoothProblem, readSettings } from "./preview.js";
 
 test("readSettings returns what was stored", () => {
-  const settings = { animation: "rain", speed: 3, brightness: 100, top: "right" };
+  const settings = { speed: 3, brightness: 100, top: "right" };
   assert.deepEqual(readSettings(JSON.stringify(settings)), settings);
 });
 
@@ -17,7 +17,13 @@ test("readSettings replaces only the values that cannot be used", () => {
   for (const speed of [0, 9, 2.5, "7", null]) {
     assert.deepEqual(readSettings(JSON.stringify({ speed, top: "right" })), { ...DEFAULTS, top: "right" });
   }
-  assert.deepEqual(readSettings('{"brightness":60,"top":"up","animation":1,"old":true,"speed":2}'), { ...DEFAULTS, speed: 2 });
+  assert.deepEqual(readSettings('{"brightness":60,"top":"up","old":true,"speed":2}'), { ...DEFAULTS, speed: 2 });
+});
+
+test("animationAt finds the animation of an address and shows the overview for any other", () => {
+  const animations = [{ name: "cat" }, { name: "two words" }];
+  for (const animation of animations) assert.equal(animationAt(address(animation.name), animations), animation);
+  for (const hash of ["", "#", "#/", "#cat", "#/nope", "#/%"]) assert.equal(animationAt(hash, animations), null);
 });
 
 test("the badge knows every speed and brightness on offer", () => {

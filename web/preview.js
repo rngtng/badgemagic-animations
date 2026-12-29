@@ -2,7 +2,7 @@
 // when Bluetooth is missing.
 
 export const SPEEDS = 8;
-export const DEFAULTS = { animation: null, speed: 7, brightness: 25, top: "left" };
+export const DEFAULTS = { speed: 7, brightness: 25, top: "left" };
 // For a badge worn upright: the end of the display that points up.
 export const TOPS = ["left", "right"];
 // How strongly a lit LED covers the dark one in the preview. The eye sees a quarter of the light as more than
@@ -11,7 +11,6 @@ export const GLOW = { 25: 0.4, 50: 0.6, 75: 0.8, 100: 1 };
 export const BRIGHTNESSES = Object.keys(GLOW).map(Number);
 
 const VALID = {
-  animation: (value) => typeof value === "string",
   speed: (value) => Number.isInteger(value) && value >= 1 && value <= SPEEDS,
   brightness: (value) => BRIGHTNESSES.includes(value),
   top: (value) => TOPS.includes(value),
@@ -28,6 +27,16 @@ export function readSettings(text) {
   return Object.fromEntries(
     Object.entries(DEFAULTS).map(([key, fallback]) => [key, VALID[key](stored[key]) ? stored[key] : fallback]),
   );
+}
+
+// Each animation has an address of its own, so that the back button leads to the overview.
+export function address(name) {
+  return `#/${encodeURIComponent(name)}`;
+}
+
+// The animation an address stands for, or null for the overview.
+export function animationAt(hash, animations) {
+  return animations.find((animation) => address(animation.name) === hash) ?? null;
 }
 
 // Counts the frames played, so that a new speed goes on from the frame shown instead of jumping.
