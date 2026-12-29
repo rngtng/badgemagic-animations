@@ -10,6 +10,7 @@ import sys
 import time
 
 import automaton
+import cat
 import chomper
 import dog
 import fire
@@ -29,7 +30,7 @@ from display import (FRAME_PITCH, FRAMES_PER_MESSAGE, HEIGHT, MAX_MESSAGES, SPEE
 
 ANIMATIONS = {
     module.__name__: module
-    for module in (automaton, chomper, dog, fire, handshake, helix, hexcount, life, loading, rain, rocket,
+    for module in (automaton, cat, chomper, dog, fire, handshake, helix, hexcount, life, loading, rain, rocket,
                    sand, scope, stack, terminal)
 }
 
