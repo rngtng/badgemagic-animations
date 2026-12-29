@@ -73,4 +73,4 @@ tasks:
     desc: Run the tests
     cmds:
       - uv run --with pillow --with pytest pytest -q
-      - node --test web/
+      - node --test web/*.test.js
