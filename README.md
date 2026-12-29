@@ -1,6 +1,6 @@
 # Badge animations
 
-**[Open the web app](http://www.rngtng.com/badgemagic-animations/)** to watch all animations.
+**[Open the web app](https://www.rngtng.com/badgemagic-animations/)** to watch all animations.
 
 Animations for the 44x11 LED name badge with its original firmware.
 
