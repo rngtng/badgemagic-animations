@@ -8,7 +8,7 @@ const LED_OFF = "#2b1612";
 const SETTINGS_KEY = "badge-settings";
 
 const elements = Object.fromEntries(
-  ["preview", "speed", "fps", "brightness", "top", "top-row", "send", "progress", "status", "animations"].map((id) => [
+  ["preview", "speed", "speed-step", "brightness", "top", "top-row", "send", "progress", "status", "animations"].map((id) => [
     id,
     document.getElementById(id),
   ]),
@@ -95,7 +95,7 @@ const updates = [
 
 function update() {
   elements.speed.value = settings.speed;
-  elements.fps.textContent = `${fps()} fps`;
+  elements["speed-step"].textContent = `${settings.speed} of ${elements.speed.max}`;
   elements["top-row"].hidden = !selected().upright;
   updates.forEach((refresh) => refresh());
   for (const animation of animations) {
