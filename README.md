@@ -1,5 +1,7 @@
 # Badge animations
 
+**[Open the web app](http://www.rngtng.com/badgemagic-animations/)**
+
 Animations for the 44x11 LED name badge with its original firmware.
 
 | Animation | Worn | What it shows |
