@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { payload } from "./badge.js";
-import { BRIGHTNESSES, DEFAULTS, GLOW, Player, SPEEDS, address, animationAt, bluetoothProblem, readSettings } from "./preview.js";
+import { BRIGHTNESSES, DEFAULTS, GLOW, Player, SPEEDS, address, animationAt, bluetoothProblem, brightnessWarning, readSettings, settingsText } from "./preview.js";
 
 test("readSettings returns what was stored", () => {
   const settings = { speed: 3, brightness: 100, top: "right" };
@@ -18,6 +18,17 @@ test("readSettings replaces only the values that cannot be used", () => {
     assert.deepEqual(readSettings(JSON.stringify({ speed, top: "right" })), { ...DEFAULTS, top: "right" });
   }
   assert.deepEqual(readSettings('{"brightness":60,"top":"up","old":true,"speed":2}'), { ...DEFAULTS, speed: 2 });
+});
+
+test("readSettings drops 25 percent once, which was the default and garbles some badges", () => {
+  assert.deepEqual(readSettings('{"speed":3,"brightness":25,"top":"right"}'), { speed: 3, brightness: 50, top: "right" });
+  const chosen = { speed: 3, brightness: 25, top: "right" };
+  assert.deepEqual(readSettings(settingsText(chosen)), chosen);
+});
+
+test("only 25 percent comes with a warning, and it is not the default", () => {
+  assert.deepEqual(BRIGHTNESSES.filter(brightnessWarning), [25]);
+  assert.equal(brightnessWarning(DEFAULTS.brightness), null);
 });
 
 test("animationAt finds the animation of an address and shows the overview for any other", () => {

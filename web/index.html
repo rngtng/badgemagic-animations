@@ -46,6 +46,7 @@
   .row > span:first-child { flex: 0 0 5.5rem; color: var(--dim); }
   input[type=range] { flex: 1; accent-color: var(--accent); min-width: 0; }
   output { flex: 0 0 4.5rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--dim); }
+  #brightness-warning { margin: 0; color: #ff8f7a; font-size: .9rem; }
   .choice { display: flex; flex: 1; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .choice button { flex: 1; border: 0; border-radius: 0; background: none; color: var(--dim); padding: 9px 4px; }
   .choice button[aria-pressed=true] { background: var(--line); color: var(--text); }
@@ -97,6 +98,7 @@
 <div class="controls">
   <label class="row"><span>Speed</span><input id="speed" type="range" min="1" max="8" value="7"><output id="speed-step"></output></label>
   <div class="row"><span>Brightness</span><div class="choice" id="brightness"></div></div>
+  <p id="brightness-warning" role="status" hidden></p>
   <div class="row" id="top-row"><span>Top end</span><div class="choice" id="top"></div></div>
 </div>
 
