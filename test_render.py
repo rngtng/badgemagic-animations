@@ -77,8 +77,8 @@ class Screen:
 
 def test_play_shows_every_frame_at_the_pace_of_the_badge():
     screen, pauses = Screen(), []
-    render.play("helix", speed=7, loops=2, out=screen, sleep=pauses.append)
-    frames = len(render.ANIMATIONS["helix"].frames())
+    render.play("rain", speed=7, loops=2, out=screen, sleep=pauses.append)
+    frames = len(render.ANIMATIONS["rain"].frames())
     assert len(pauses) == 2 * frames
     assert set(pauses) == {1 / 7.5}
     assert sum(text.startswith(render.HOME) for text in screen.written) == 2 * frames
@@ -86,7 +86,7 @@ def test_play_shows_every_frame_at_the_pace_of_the_badge():
 
 def test_play_rejects_an_unknown_speed():
     with pytest.raises(SystemExit):
-        render.main(["play", "helix", "--speed", "9"])
+        render.main(["play", "rain", "--speed", "9"])
 
 
 def test_frame_hex_puts_the_first_pixel_into_the_highest_bit_of_the_first_row():
