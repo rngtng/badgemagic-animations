@@ -6,8 +6,8 @@ vars:
   TOP: '{{.TOP | default "left"}}'
   # 1 (slow) to 8 (fast)
   SPEED: '{{.SPEED | default 7}}'
-  # Percent. The badge knows 25, 50, 75 and 100.
-  BRIGHTNESS: '{{.BRIGHTNESS | default 25}}'
+  # Percent. The badge knows 25, 50, 75 and 100, but at 25 some badges show only garbage.
+  BRIGHTNESS: '{{.BRIGHTNESS | default 50}}'
   PORT: '{{.PORT | default 8000}}'
   BUILD: build/{{.ANIMATION}}
   PARTS: '{{.BUILD}}/part-*.png'

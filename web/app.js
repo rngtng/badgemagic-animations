@@ -1,5 +1,5 @@
 import { decodeFrame, errorText, payload, send, turned } from "./badge.js";
-import { BRIGHTNESSES, GLOW, Player, TOPS, address, animationAt, bluetoothProblem, readSettings } from "./preview.js";
+import { BRIGHTNESSES, GLOW, Player, TOPS, address, animationAt, bluetoothProblem, brightnessWarning, readSettings, settingsText } from "./preview.js";
 
 const LED_ON = "#ff4d2e";
 const LED_OFF = "#2b1612";
@@ -10,7 +10,7 @@ const elements = Object.fromEntries(
   [
     "overview", "flat", "upright", "problem",
     "detail", "back", "name", "facts", "description", "preview",
-    "speed", "speed-step", "brightness", "top", "top-row", "send", "progress", "status",
+    "speed", "speed-step", "brightness", "brightness-warning", "top", "top-row", "send", "progress", "status",
   ].map((id) => [id, document.getElementById(id)]),
 );
 
@@ -36,7 +36,7 @@ function storedSettings() {
 
 function storeSettings() {
   try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    localStorage.setItem(SETTINGS_KEY, settingsText(settings));
   } catch {
     // Without storage the settings just last until the page is closed.
   }
@@ -117,6 +117,9 @@ function update() {
   elements.speed.value = settings.speed;
   elements["speed-step"].textContent = `${settings.speed} of ${elements.speed.max}`;
   updates.forEach((refresh) => refresh());
+  const warning = brightnessWarning(settings.brightness);
+  elements["brightness-warning"].textContent = warning ?? "";
+  elements["brightness-warning"].hidden = warning === null;
   shown = null;
   storeSettings();
 }

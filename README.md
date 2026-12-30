@@ -35,7 +35,7 @@ task ANIMATION=rain
 | `ANIMATION` | A name from `task list` |
 | `TOP` | `left` or `right`: the end that points up, for animations worn upright |
 | `SPEED` | 1 (slow) to 8 (fast) |
-| `BRIGHTNESS` | 25, 50, 75 or 100 percent |
+| `BRIGHTNESS` | 25, 50, 75 or 100 percent. Some badges show only garbage at 25; send again with 50 or more |
 
 **Over Bluetooth:** use the web app in Chrome on Android or on a computer, or in Bluefy on an iPhone. Browsers
 only allow Bluetooth over HTTPS or from localhost; `task serve` runs the app on http://localhost:8000.
