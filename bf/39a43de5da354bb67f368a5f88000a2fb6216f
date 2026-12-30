@@ -1,0 +1,21 @@
+render.py
+  s_a477d798e34bfe::t_c2d39ce71bb0dd 30
+test_render.py
+  s_a477d798e34bfe::t_d55be16905a5f5 80-81,89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bf39a43de5da354bb67f368a5f88000a2fb6216f",
+  "prompts": {},
+  "sessions": {
+    "s_a477d798e34bfe": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "769684a4-e55f-4cfa-89dc-f1f0620bd2ac",
+        "model": "unknown"
+      },
+      "human_author": "Tobias Bielohlawek <23027+rngtng@users.noreply.github.com>"
+    }
+  }
+}
