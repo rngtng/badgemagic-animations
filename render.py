@@ -11,27 +11,32 @@ import time
 
 import automaton
 import cat
+import champagne
 import chomper
+import countdown
 import dog
 import fire
+import fireworks
 import handshake
 import helix
 import hexcount
 import life
 import loading
+import pig
 import rain
 import rocket
 import sand
 import scope
 import stack
 import terminal
+import toast
 from display import (FRAME_PITCH, FRAMES_PER_MESSAGE, HEIGHT, MAX_MESSAGES, SPEED_FPS, WIDTH, upright,
                      write_strips)
 
 ANIMATIONS = {
     module.__name__: module
-    for module in (automaton, cat, chomper, dog, fire, handshake, helix, hexcount, life, loading, rain, rocket,
-                   sand, scope, stack, terminal)
+    for module in (automaton, cat, champagne, chomper, countdown, dog, fire, fireworks, handshake, helix, hexcount,
+                   life, loading, pig, rain, rocket, sand, scope, stack, terminal, toast)
 }
 
 # A terminal cell is about twice as high as wide, so it shows two pixels, one above the other. That way the
