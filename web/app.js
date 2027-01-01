@@ -1,5 +1,7 @@
-import { decodeFrame, errorText, payload, send, turned } from "./badge.js";
-import { BRIGHTNESSES, GLOW, Player, TOPS, address, animationAt, bluetoothProblem, brightnessWarning, readSettings, settingsText } from "./preview.js";
+import { CancelledError, decodeFrame, errorText, payload, send, turned } from "./badge.js";
+import { encodeFilm } from "./film.js";
+import { ledbadgeRoute, sendOverUsb } from "./ledbadge.js";
+import { BRIGHTNESSES, GLOW, Player, TOPS, address, animationAt, bluetoothProblem, brightnessWarning, offersUsb, readSettings, settingsText } from "./preview.js";
 
 const LED_ON = "#ff4d2e";
 const LED_OFF = "#2b1612";
@@ -10,7 +12,7 @@ const elements = Object.fromEntries(
   [
     "overview", "flat", "upright", "problem",
     "detail", "back", "name", "facts", "description", "preview",
-    "speed", "speed-step", "brightness", "brightness-warning", "top", "top-row", "send", "progress", "status",
+    "speed", "speed-step", "brightness", "brightness-warning", "top", "top-row", "send", "send-usb", "usb-note", "progress", "status",
   ].map((id) => [id, document.getElementById(id)]),
 );
 
@@ -153,31 +155,46 @@ function status(text, bad = false) {
   elements.status.classList.toggle("bad", bad);
 }
 
-async function upload() {
+// Sends the animation on the page. transfer gets its frames, a function for the progress and one for other news.
+async function upload(transfer) {
   // The page may move on to another animation while this one is sent.
   const animation = current;
   const frames = animation.upright && settings.top === "right" ? animation.frames.map(turned) : animation.frames;
   sending = true;
-  elements.send.disabled = true;
+  refreshSendButtons();
   elements.progress.hidden = false;
   elements.progress.value = 0;
   status("Pick your badge in the list ...");
   try {
-    const bytes = payload(frames, display, { speed: settings.speed, brightness: settings.brightness });
-    await send(bytes, navigator.bluetooth, (share) => {
+    await transfer(frames, (share) => {
       elements.progress.value = share;
       status(`Sending ${animation.name} ... ${Math.round(share * 100)} %`);
-    });
+    }, status);
     status(`${animation.name} is on the badge.`);
   } catch (error) {
     // Closing the list of devices is no failure worth a red line.
-    const cancelled = error?.name === "NotFoundError";
-    status(cancelled ? "Nothing sent." : `That did not work: ${errorText(error)}`, !cancelled);
+    const cancelled = error instanceof CancelledError;
+    status(cancelled ? `Nothing sent. ${error.message}` : `That did not work: ${errorText(error)}`, !cancelled);
   } finally {
     sending = false;
-    elements.send.disabled = false;
+    refreshSendButtons();
     elements.progress.hidden = true;
   }
+}
+
+function refreshSendButtons() {
+  elements.send.disabled = sending || !navigator.bluetooth;
+  elements["send-usb"].disabled = sending;
+}
+
+function sendByBluetooth(frames, onProgress, onStatus) {
+  const bytes = payload(frames, display, { speed: settings.speed, brightness: settings.brightness });
+  const route = ledbadgeRoute(encodeFilm(frames, { fps: fps() }), onStatus);
+  return send(bytes, navigator.bluetooth, onProgress, route);
+}
+
+function sendByUsb(frames, onProgress) {
+  return sendOverUsb(encodeFilm(frames, { fps: fps() }), navigator.serial, onProgress);
 }
 
 async function start() {
@@ -199,9 +216,11 @@ async function start() {
     settings.speed = Number(elements.speed.value);
     update();
   });
-  elements.send.addEventListener("click", upload);
+  elements.send.addEventListener("click", () => upload(sendByBluetooth));
+  elements["send-usb"].addEventListener("click", () => upload(sendByUsb));
+  elements["send-usb"].hidden = elements["usb-note"].hidden = !offersUsb(navigator);
+  refreshSendButtons();
   const problem = bluetoothProblem(navigator.bluetooth, isSecureContext);
-  elements.send.disabled = problem !== null;
   elements.problem.textContent = problem ?? "";
   elements.problem.hidden = problem === null;
   elements.back.addEventListener("click", (event) => {

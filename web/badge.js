@@ -107,17 +107,45 @@ export function errorText(error) {
   return error?.message || String(error);
 }
 
-// Lets the person pick a badge and writes the data to it. bluetooth is navigator.bluetooth.
-export async function send(bytes, bluetooth, onProgress = () => {}) {
-  const device = await bluetooth.requestDevice({
+// The person closed the browser's list of devices without picking one.
+export class CancelledError extends Error {}
+
+// Waits for the pick. Browsers reject with the same name when a service is missing later on, so it only
+// means this here.
+export async function picked(request) {
+  try {
+    return await request;
+  } catch (error) {
+    if (error?.name === "NotFoundError") throw new CancelledError("No badge was picked.", { cause: error });
+    throw error;
+  }
+}
+
+// Lets the person pick a badge and writes the data to it. bluetooth is navigator.bluetooth. A badge without the
+// service of the original firmware is left to the other route, if there is one: its service, and how to send.
+export async function send(bytes, bluetooth, onProgress = () => {}, other = null) {
+  const otherServices = other ? [other.service] : [];
+  const device = await picked(bluetooth.requestDevice({
     // The original firmware calls itself LSLED, the open one LED Badge Magic. Not every badge puts
     // the service into what it advertises, so the names are accepted as well.
-    filters: [{ services: [SERVICE] }, { namePrefix: "LSLED" }, { namePrefix: "LED Badge" }],
-    optionalServices: [SERVICE],
-  });
+    filters: [
+      { services: [SERVICE] },
+      { namePrefix: "LSLED" },
+      { namePrefix: "LED Badge" },
+      ...otherServices.map((service) => ({ services: [service] })),
+    ],
+    optionalServices: [SERVICE, ...otherServices],
+  }));
   const server = await device.gatt.connect();
   try {
-    const service = await server.getPrimaryService(SERVICE);
+    let service;
+    try {
+      service = await server.getPrimaryService(SERVICE);
+    } catch (error) {
+      if (!other) throw error;
+      await other.send(device, server, onProgress);
+      return;
+    }
     const characteristic = await service.getCharacteristic(CHARACTERISTIC);
     const all = packets(bytes);
     for (const [index, packet] of all.entries()) {
