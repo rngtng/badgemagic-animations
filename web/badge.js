@@ -121,6 +121,11 @@ export async function picked(request) {
   }
 }
 
+// Whether a service was not found because the connection broke. The names of errors do not tell in every browser.
+export function isLost(server) {
+  return server.connected === false;
+}
+
 // Lets the person pick a badge and writes the data to it. bluetooth is navigator.bluetooth. A badge without the
 // service of the original firmware is left to the other route, if there is one: its service, and how to send.
 export async function send(bytes, bluetooth, onProgress = () => {}, other = null) {
@@ -142,7 +147,7 @@ export async function send(bytes, bluetooth, onProgress = () => {}, other = null
     try {
       service = await server.getPrimaryService(SERVICE);
     } catch (error) {
-      if (!other) throw error;
+      if (!other || isLost(server)) throw error;
       await other.send(device, server, onProgress);
       return;
     }

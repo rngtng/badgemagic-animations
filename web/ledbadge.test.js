@@ -165,7 +165,7 @@ test("sendFilm fails at once when the connection or a write breaks", async () =>
 });
 
 // A device with the original firmware or, if it is given, the badge with ledbadge.
-function fakeBluetooth({ badge, method = "writeValueWithoutResponse", pairs = true } = {}) {
+function fakeBluetooth({ badge, method = "writeValueWithoutResponse", pairs = true, breaksAt = null } = {}) {
   const log = { request: null, original: [], disconnected: false };
   const notFound = () => Object.assign(new Error("not found"), { name: "NotFoundError" });
   const answers = new EventTarget();
@@ -192,7 +192,12 @@ function fakeBluetooth({ badge, method = "writeValueWithoutResponse", pairs = tr
   const device = new EventTarget();
   device.gatt = {
     connect: async () => ({
+      connected: true,
       async getPrimaryService(uuid) {
+        if (uuid === breaksAt) {
+          this.connected = false;
+          throw Object.assign(new Error("GATT Server is disconnected."), { name: "NetworkError" });
+        }
         if (!services[uuid]) throw notFound();
         return { getCharacteristic: async (id) => services[uuid][id] ?? Promise.reject(notFound()) };
       },
@@ -252,6 +257,16 @@ test("a device with neither service is no cancelled pick", async () => {
     return !(error instanceof CancelledError);
   });
   assert.ok(log.disconnected);
+});
+
+test("a connection that breaks early is not taken for another firmware", async () => {
+  for (const breaksAt of [SERVICE, LEDBADGE_SERVICE]) {
+    const { bluetooth, log } = fakeBluetooth({ badge: fakeBadge(), breaksAt });
+    const news = [];
+    await assert.rejects(send(new Uint8Array(16), bluetooth, undefined, ledbadgeRoute(film, (text) => news.push(text))), /GATT Server is disconnected/);
+    assert.equal(news.length, breaksAt === SERVICE ? 0 : 1);
+    assert.ok(log.disconnected);
+  }
 });
 
 function fakeSerial({ badge = fakeBadge(), busy = false, pieceSize = 2 } = {}) {

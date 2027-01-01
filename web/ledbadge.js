@@ -3,7 +3,7 @@
 // A request is [length, number, command, data...], its answer [length, number, status, data...]. The length does
 // not count itself, the answer repeats the number of the request, and numbers are little-endian.
 
-import { picked } from "./badge.js";
+import { isLost, picked } from "./badge.js";
 import { crc32 } from "./crc32.js";
 
 export const LEDBADGE_SERVICE = "9bfc0001-ef32-4d55-ae7b-73b33a9f318e";
@@ -141,6 +141,7 @@ async function bluetoothLink(device, server) {
   try {
     service = await server.getPrimaryService(LEDBADGE_SERVICE);
   } catch (cause) {
+    if (isLost(server)) throw cause;
     throw new Error(
       "No firmware that this page knows was found on the badge. If its firmware was changed, remove the badge in the Bluetooth settings of this device and send again.",
       { cause },
