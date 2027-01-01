@@ -78,3 +78,9 @@ export function bluetoothProblem(bluetooth, secure) {
   if (!secure) return "Browsers only allow Bluetooth over HTTPS. Open this page with https:// at the start of its address.";
   return "This browser cannot use Bluetooth. Use Chrome on Android or a computer, or the Bluefy browser on an iPhone.";
 }
+
+// Whether to offer sending over USB. Chrome on Android has the interface too, but does not list the badge on
+// most phones, so Bluetooth is the way there.
+export function offersUsb({ serial, bluetooth, userAgent }) {
+  return Boolean(serial) && !(bluetooth && /Android/.test(userAgent));
+}

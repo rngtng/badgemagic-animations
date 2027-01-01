@@ -70,7 +70,7 @@ tasks:
       vars: [VERSION]
     cmds:
       - echo "{{.VERSION}}" > version.txt
-      - perl -pi -e 's/VERSION = "dev"/VERSION = "{{.VERSION}}"/; s/"((?:\.\/)?(?:app\.js|badge\.js|preview\.js|animations\.json))"/"$1?v={{.VERSION}}"/g' index.html app.js
+      - perl -pi -e 's/VERSION = "dev"/VERSION = "{{.VERSION}}"/; s/"((?:\.\/)?[\w-]+\.js|animations\.json)"/"$1?v={{.VERSION}}"/g' index.html *.js
 
   serve:
     desc: Serve the web app on http://localhost:{{.PORT}}
@@ -80,6 +80,7 @@ tasks:
 
   test:
     desc: Run the tests
+    deps: [web]
     cmds:
       - uv run --with pillow --with pytest pytest -q
       - node --test web/*.test.js
