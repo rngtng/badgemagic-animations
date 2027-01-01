@@ -16,6 +16,7 @@ import countdown
 import dog
 import fire
 import fireworks
+import gecko
 import loading
 import pig
 import rain
@@ -27,7 +28,8 @@ from display import (FRAME_PITCH, FRAMES_PER_MESSAGE, HEIGHT, MAX_MESSAGES, SPEE
 
 ANIMATIONS = {
     module.__name__: module
-    for module in (cat, champagne, chomper, countdown, dog, fire, fireworks, loading, pig, rain, rocket, sand, toast)
+    for module in (cat, champagne, chomper, countdown, dog, fire, fireworks, gecko, loading, pig, rain, rocket, sand,
+                   toast)
 }
 
 # A terminal cell is about twice as high as wide, so it shows two pixels, one above the other. That way the
