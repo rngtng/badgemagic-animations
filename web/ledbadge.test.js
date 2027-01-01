@@ -244,7 +244,7 @@ test("a badge with ledbadge gets the film, with either way to write", async () =
 test("a badge that is not paired leads to the steps for pairing", async () => {
   const badge = fakeBadge();
   const { bluetooth, log } = fakeBluetooth({ badge, pairs: false });
-  await assert.rejects(send(new Uint8Array(16), bluetooth, undefined, ledbadgeRoute(film)), /paired.*Phone.*six digits.*side button/);
+  await assert.rejects(send(new Uint8Array(16), bluetooth, undefined, ledbadgeRoute(film)), /paired.*Phone.*six digits.*side button.*Windows and Linux/);
   assert.deepEqual(badge.commands, []);
   assert.ok(log.disconnected);
 });
@@ -267,6 +267,13 @@ test("a connection that breaks early is not taken for another firmware", async (
     assert.equal(news.length, breaksAt === SERVICE ? 0 : 1);
     assert.ok(log.disconnected);
   }
+});
+
+test("a badge that refuses to connect leads to Phone, and the reason stays visible", async () => {
+  const device = { gatt: { connect: async () => Promise.reject(new Error("Connection attempt failed.")) } };
+  const bluetooth = { requestDevice: async () => device };
+  await assert.rejects(send(new Uint8Array(16), bluetooth, undefined, ledbadgeRoute(film)), /did not connect.*open Phone.*Connection attempt failed/);
+  await assert.rejects(send(new Uint8Array(16), bluetooth), { message: "The badge did not connect. (Connection attempt failed.)" });
 });
 
 function fakeSerial({ badge = fakeBadge(), busy = false, pieceSize = 2 } = {}) {
@@ -321,13 +328,17 @@ test("sendOverUsb notices that the cable was unplugged", async () => {
 });
 
 test("sendOverUsb says when the port is in use", async () => {
-  await assert.rejects(sendOverUsb(film, fakeSerial({ busy: true }).serial), /in use.*ledbadge\.vercel\.app/);
+  await assert.rejects(sendOverUsb(film, fakeSerial({ busy: true }).serial), /may be in use.*ledbadge\.vercel\.app.*On Linux/);
 });
 
 test("closing the list of devices counts as cancelled, on both ways", async () => {
   const cancel = async () => Promise.reject(Object.assign(new Error("No port selected"), { name: "NotFoundError" }));
   await assert.rejects(sendOverUsb(film, { requestPort: cancel }), CancelledError);
-  await assert.rejects(send(new Uint8Array(16), { requestDevice: cancel }, undefined, ledbadgeRoute(film)), CancelledError);
+  await assert.rejects(send(new Uint8Array(16), { requestDevice: cancel }, undefined, ledbadgeRoute(film)), (error) => {
+    assert.match(error.message, /^No badge was picked\. .*needs Phone open/);
+    return error instanceof CancelledError;
+  });
+  await assert.rejects(send(new Uint8Array(16), { requestDevice: cancel }), { message: "No badge was picked." });
 });
 
 test("USB is offered where the browser has it, but not next to Bluetooth on Android", () => {

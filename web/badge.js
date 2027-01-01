@@ -111,12 +111,12 @@ export function errorText(error) {
 export class CancelledError extends Error {}
 
 // Waits for the pick. Browsers reject with the same name when a service is missing later on, so it only
-// means this here.
-export async function picked(request) {
+// means this here. hint is added for a person who did not find their badge.
+export async function picked(request, hint = "") {
   try {
     return await request;
   } catch (error) {
-    if (error?.name === "NotFoundError") throw new CancelledError("No badge was picked.", { cause: error });
+    if (error?.name === "NotFoundError") throw new CancelledError(`No badge was picked.${hint && ` ${hint}`}`, { cause: error });
     throw error;
   }
 }
@@ -127,7 +127,8 @@ export function isLost(server) {
 }
 
 // Lets the person pick a badge and writes the data to it. bluetooth is navigator.bluetooth. A badge without the
-// service of the original firmware is left to the other route, if there is one: its service, and how to send.
+// service of the original firmware is left to the other route, if there is one: its service, how to send,
+// and hints for when its badge is not in the list or does not connect.
 export async function send(bytes, bluetooth, onProgress = () => {}, other = null) {
   const otherServices = other ? [other.service] : [];
   const device = await picked(bluetooth.requestDevice({
@@ -140,8 +141,13 @@ export async function send(bytes, bluetooth, onProgress = () => {}, other = null
       ...otherServices.map((service) => ({ services: [service] })),
     ],
     optionalServices: [SERVICE, ...otherServices],
-  }));
-  const server = await device.gatt.connect();
+  }), other?.notListed);
+  let server;
+  try {
+    server = await device.gatt.connect();
+  } catch (cause) {
+    throw new Error(["The badge did not connect.", other?.notConnected, `(${errorText(cause)})`].filter(Boolean).join(" "), { cause });
+  }
   try {
     let service;
     try {

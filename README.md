@@ -53,7 +53,8 @@ The web app also has a button to send over USB, in browsers with Web Serial such
   digits on both, confirm them on your device and press the side button of the badge. On Windows and Linux, pair it
   in the Bluetooth settings of the system first.
 - If a badge that got another firmware is not recognized, remove it in the Bluetooth settings of your device.
-- If the badge is in use, close other tabs and programs connected to it, such as ledbadge.vercel.app.
+- If the badge is in use, close other tabs and programs connected to it, such as ledbadge.vercel.app. On Linux, your
+  user needs access to serial ports to send over USB.
 
 ## Develop
 

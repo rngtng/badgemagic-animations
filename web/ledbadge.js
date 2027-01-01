@@ -24,6 +24,8 @@ const TIMEOUT_MILLIS = 5000;
 
 const PAIRING_STEPS =
   "hold the top button of the badge for the menu, open Phone, compare the six digits on both, confirm them here and press the side button of the badge";
+const SYSTEM_PAIRING = "On Windows and Linux, pair it in the Bluetooth settings of the system first, while Phone is open on the badge.";
+const REMOVE_PAIRING = "If that does not help, remove the badge in the Bluetooth settings of this device.";
 
 function littleEndian(value) {
   return [value & 0xff, (value >>> 8) & 0xff, (value >>> 16) & 0xff, value >>> 24];
@@ -154,7 +156,7 @@ async function bluetoothLink(device, server) {
     await answers.startNotifications();
   } catch (cause) {
     throw new Error(
-      `The badge has to be paired with this device first: ${PAIRING_STEPS}. Then send again. If that does not help, remove the badge in the Bluetooth settings of this device.`,
+      `The badge has to be paired with this device first: ${PAIRING_STEPS}. Then send again. ${SYSTEM_PAIRING} ${REMOVE_PAIRING}`,
       { cause },
     );
   }
@@ -187,6 +189,9 @@ async function bluetoothLink(device, server) {
 export function ledbadgeRoute(film, onStatus = () => {}) {
   return {
     service: LEDBADGE_SERVICE,
+    // This firmware hides from devices, or refuses them, until they are paired, except while Phone is open.
+    notListed: "With the ledbadge firmware, a badge that is new to this device needs Phone open: hold its top button for the menu.",
+    notConnected: `With the ledbadge firmware, hold the top button of the badge for the menu, open Phone and send again. ${SYSTEM_PAIRING} ${REMOVE_PAIRING}`,
     async send(device, server, onProgress) {
       onStatus(`Connecting. If the badge is new to this device, ${PAIRING_STEPS}.`);
       await sendFilm(film, await bluetoothLink(device, server), onProgress);
@@ -200,7 +205,7 @@ async function usbLink(port) {
     await port.open({ baudRate: 115200 });
   } catch (cause) {
     throw new Error(
-      "The badge is in use. Close other tabs and programs that are connected to it, such as ledbadge.vercel.app, and send again.",
+      "The badge did not connect. It may be in use: close other tabs and programs that are connected to it, such as ledbadge.vercel.app, and send again. On Linux, your user needs access to serial ports.",
       { cause },
     );
   }
